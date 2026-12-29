@@ -1787,7 +1787,8 @@ body.partner-mode .sub-tab[onclick*="daily"]{display:none!important;}
           <div class="form-grid">
             <div class="form-group"><label>Search / select client</label>
               <input type="text" id="dra-client-search" placeholder="Type name or serial…" oninput="filterDraClients()">
-              <select id="dra-client" style="margin-top:6px;"></select>
+              <select id="dra-client" style="margin-top:6px;" onchange="rememberDraClient()"></select>
+              <div id="dra-client-picked" style="margin-top:6px;font-size:12px;color:var(--text3);"></div>
             </div>
             <div class="form-group"><label>Assign to employee</label>
               <select id="dra-emp"></select>
@@ -4387,18 +4388,61 @@ function todayISO(){return new Date().toISOString().split('T')[0];}
 function dailyTaskArr(){
   return Object.keys(dailyTasks||{}).map(function(k){var t=Object.assign({},dailyTasks[k]); t._key=k; return t;});
 }
+window.rememberDraClient=function(){
+  var sel=document.getElementById('dra-client');
+  window._draClientKey=sel?sel.value:'';
+  var picked=document.getElementById('dra-client-picked');
+  if(picked && sel){
+    var chosen=sel.options[sel.selectedIndex];
+    picked.textContent=chosen&&chosen.value?('Selected: '+chosen.textContent):'';
+  }
+};
 window.filterDraClients=function(){
   var q=((document.getElementById('dra-client-search')||{}).value||'').toLowerCase();
   var sel=document.getElementById('dra-client');
   if(!sel) return;
+  var keep=sel.value || window._draClientKey || '';
+  // Keep an open dropdown stable while live sync re-renders the Daily tab.
+  if(document.activeElement===sel && sel.getAttribute('data-q')===q && sel.options.length){
+    if(keep){ sel.value=keep; window._draClientKey=sel.value; }
+    rememberDraClient();
+    return;
+  }
   var arr=cArr().filter(function(c){
     if(!q) return true;
     return (c.bookno||'').toLowerCase().indexOf(q)>=0 || (c.name||'').toLowerCase().indexOf(q)>=0 || (c.mobile||'').indexOf(q)>=0;
   });
-  sel.innerHTML=arr.length?arr.map(function(c){return '<option value="'+c._key+'">'+(c.bookno?c.bookno+' · ':'')+(c.name||'')+'</option>';}).join(''):'<option value="">No matching client</option>';
+  function draLabel(c){
+    var base=(c.bookno?c.bookno+' · ':'')+(c.name||'Client');
+    var dup=arr.filter(function(x){return (x.bookno||'')===(c.bookno||'') && (x.name||'')===(c.name||'');}).length>1;
+    if(!dup) return base;
+    var bits=[];
+    if(c.mobile) bits.push(c.mobile);
+    if(c.updatedBy) bits.push('by '+c.updatedBy);
+    else if(c.date) bits.push(c.date);
+    return bits.length?(base+' · '+bits.join(' · ')):base;
+  }
+  var labels=arr.map(draLabel);
+  labels=labels.map(function(label,i){
+    var clash=labels.filter(function(x){return x===label;}).length>1;
+    return clash?(label+' · '+(arr[i]._key||'').slice(-4)):label;
+  });
+  sel.innerHTML=arr.length?arr.map(function(c,i){return '<option value="'+escHtml(c._key)+'">'+escHtml(labels[i])+'</option>';}).join(''):'<option value="">No matching client</option>';
+  sel.setAttribute('data-q', q);
+  if(keep){
+    for(var i=0;i<sel.options.length;i++){
+      if(sel.options[i].value===keep){ sel.selectedIndex=i; break; }
+    }
+  }
+  window._draClientKey=sel.value||'';
+  var picked=document.getElementById('dra-client-picked');
+  if(picked){
+    var chosen=sel.options[sel.selectedIndex];
+    picked.textContent=chosen&&chosen.value?('Selected: '+chosen.textContent):'';
+  }
 };
 window.assignDailyTask=function(){
-  var key=(document.getElementById('dra-client')||{}).value;
+  var key=(document.getElementById('dra-client')||{}).value || window._draClientKey || '';
   var emp=(document.getElementById('dra-emp')||{}).value;
   var task=((document.getElementById('dra-task')||{}).value||'').trim();
   var day=((document.getElementById('daily-date')||{}).value)||todayISO();
