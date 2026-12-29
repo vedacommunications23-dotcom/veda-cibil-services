@@ -101,6 +101,29 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14
 .actions-menu-list button{display:block;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;font:inherit;font-size:12px;border-radius:6px}
 .actions-menu-list button:hover{background:var(--surface2)}
 @media(max-width:900px){.panel-dash-grid,.stats-row{grid-template-columns:1fr 1fr}}
+.dash-panel{border-width:2px;border-style:solid;box-shadow:0 4px 14px rgba(10,39,68,.08)}
+.dash-panel-activity{border-color:#1a8fc4}
+.dash-panel-activity .panel-header{background:#0b4f78;border-bottom:3px solid #e8b923}
+.dash-panel-status{border-color:#7C3AED}
+.dash-panel-status .panel-header{background:#5b21b6;border-bottom:3px solid #e8b923}
+.dash-panel-pending{border-color:#B45309}
+.dash-panel-pending .panel-header{background:#92400e;border-bottom:3px solid #e8b923}
+.dash-panel-issues{border-color:#1D9E75}
+.dash-panel-issues .panel-header{background:#0F6E56;border-bottom:3px solid #e8b923}
+.dash-status-row{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#f8fbfe}
+.dash-pending-row{border:1px solid #f3d7a1;border-left:4px solid #B45309;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fffbeb}
+.dash-issue-row{border:1px solid #b7e0d2;border-left:4px solid #1D9E75;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#f0fdf8}
+.daily-table{width:100%;border-collapse:collapse}
+.daily-table th{background:#123a5c}
+.daily-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.daily-emp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.daily-emp-card{border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:10px;background:#fff;overflow:hidden}
+.daily-emp-card h4{margin:0;padding:10px 12px;background:#0a2744;color:#fff;font-size:13px}
+.daily-name-btn{background:none;border:none;padding:0;color:#0b4f78;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.daily-name-btn:hover{text-decoration:underline;color:#1a8fc4}
+.doc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.doc-preview-frame{width:100%;min-height:70vh;border:1px solid var(--border);border-radius:8px;background:#fff}
+.doc-preview-img{max-width:100%;max-height:70vh;display:block;margin:0 auto}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,0.06);cursor:default;}
 .stat-label{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
 .stat-value{font-size:28px;font-weight:700;color:var(--navy);line-height:1}.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
@@ -1244,28 +1267,28 @@ body.partner-mode #module-invoice,
 body.partner-mode #module-crm,
 body.partner-mode #module-attendance,
 body.partner-mode #module-partners,
+body.partner-mode #module-leads,
 body.partner-mode .mod-tab[onclick*="invoice"],
 body.partner-mode .mod-tab[onclick*="crm"],
 body.partner-mode .mod-tab[onclick*="attendance"],
-body.partner-mode .mod-tab[onclick*="partners"]{display:none!important;}
+body.partner-mode .mod-tab[onclick*="partners"],
+body.partner-mode .mod-tab[onclick*="leads"]{display:none!important;}
 body.partner-mode #ch-tabs-wrap{display:none!important;}
 body.partner-mode #tab-reports,
-body.partner-mode #tab-daily,
-body.partner-mode #tab-leads{display:none!important;}
+body.partner-mode #tab-daily{display:none!important;}
 /* Only show Client Tracker (and its Reports) when that module is active */
 body:not(.app-mod-tracker) #module-tracker{display:none!important;}
 body:not(.app-mod-invoice) #module-invoice{display:none!important;}
 body:not(.app-mod-partners) #module-partners{display:none!important;}
 body:not(.app-mod-crm) #module-crm{display:none!important;}
 body:not(.app-mod-attendance) #module-attendance{display:none!important;}
+body:not(.app-mod-leads) #module-leads{display:none!important;}
 body:not(.app-mod-tracker) #tab-reports,
 body:not(.app-mod-tracker) #tab-dashboard,
 body:not(.app-mod-tracker) #tab-clients,
-body:not(.app-mod-tracker) #tab-daily,
-body:not(.app-mod-tracker) #tab-leads{display:none!important;}
+body:not(.app-mod-tracker) #tab-daily{display:none!important;}
 body.partner-mode .sub-tab[onclick*="reports"],
-body.partner-mode .sub-tab[onclick*="daily"],
-body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
+body.partner-mode .sub-tab[onclick*="daily"]{display:none!important;}
 
 @media(max-width:900px){
   .pub-hero-wrap,.about-grid,.pay-grid,.pub-knowledge,.pub-footer-grid,.contact-strip,.pub-cards,.pub-cards.four,.pub-hero-points{grid-template-columns:1fr;}
@@ -1534,7 +1557,7 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
         </select>
       </div>
       <div class="form-group" id="login-emp-wrap"><label>Your name</label>
-        <select id="login-emp"><option value="">— Choose employee —</option><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option></select>
+        <select id="login-emp"><option value="">— Choose employee —</option><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option><option>Fara</option><option>Durga</option><option>Nikita</option><option>Rafeeq</option><option>Thimothi</option></select>
       </div>
       <div class="form-group hidden" id="login-partner-wrap"><label>Partner code</label>
         <select id="login-partner"><option value="">— Choose code —</option></select>
@@ -1563,6 +1586,7 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
       <button class="mod-tab" onclick="switchModule('invoice')">Invoice</button>
       <button class="mod-tab team-only" onclick="switchModule('partners')">Partners</button>
       <button class="mod-tab" onclick="switchModule('crm')">CRM</button>
+      <button class="mod-tab team-only" onclick="switchModule('leads')">Leads</button>
       <button class="mod-tab" onclick="switchModule('attendance')">Attendance</button>
     </div>
     <div class="user-pill">
@@ -1579,7 +1603,6 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
       <button class="sub-tab" onclick="showTab('clients')">Clients</button>
       <button class="sub-tab" onclick="showTab('reports')">Reports</button>
       <button class="sub-tab" onclick="showTab('daily')">Daily</button>
-      <button class="sub-tab" onclick="showTab('leads')">Leads</button>
     </div>
 
     <!-- DASHBOARD -->
@@ -1595,24 +1618,24 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
       </div>
       <div class="stats-row" id="stats-row" style="margin-bottom:22px;"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
-        <div class="panel">
-          <div class="panel-header" style="background:var(--navy);"><span class="panel-title">⚡ Recent Activity</span>
+        <div class="panel dash-panel dash-panel-activity">
+          <div class="panel-header"><span class="panel-title">⚡ Recent Activity</span>
             <span style="font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;"></span>Live</span>
           </div>
           <ul class="timeline" id="activity-log" style="padding:10px 16px;max-height:300px;overflow-y:auto;"></ul>
         </div>
-        <div class="panel">
-          <div class="panel-header" style="background:var(--navy);"><span class="panel-title">📊 Status Breakdown</span></div>
+        <div class="panel dash-panel dash-panel-status">
+          <div class="panel-header"><span class="panel-title">📊 Status Breakdown</span></div>
           <div id="status-breakdown" style="padding:18px;"></div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
-        <div class="panel">
-          <div class="panel-header" style="background:var(--navy);"><span class="panel-title">⏳ Pending & Active Cases</span></div>
+        <div class="panel dash-panel dash-panel-pending">
+          <div class="panel-header"><span class="panel-title">⏳ Pending & Active Cases</span></div>
           <div id="dash-pending" style="padding:14px 16px;max-height:240px;overflow-y:auto;"></div>
         </div>
-        <div class="panel">
-          <div class="panel-header" style="background:var(--navy);"><span class="panel-title">🏦 Top Issues by Category</span></div>
+        <div class="panel dash-panel dash-panel-issues">
+          <div class="panel-header"><span class="panel-title">🏦 Top Issues by Category</span></div>
           <div id="dash-issues" style="padding:14px 16px;max-height:240px;overflow-y:auto;"></div>
         </div>
       </div>
@@ -1656,6 +1679,11 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
           <option>Sheeba Rani</option>
           <option>Chandana</option>
           <option>Suprathika</option>
+          <option>Fara</option>
+          <option>Durga</option>
+          <option>Nikita</option>
+          <option>Rafeeq</option>
+          <option>Thimothi</option>
         </select>
         <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
       </div>
@@ -1735,11 +1763,14 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
     <!-- DAILY -->
     <div class="main hidden" id="tab-daily">
       <div class="page-header">
-        <div><div class="page-title">Daily information</div><div class="page-sub">Search clients, assign today’s work, and track Finish Today tasks</div></div>
+        <div><div class="page-title">Daily information</div><div class="page-sub">One row per login or task. Click a client name to open that client.</div></div>
         <input type="date" id="daily-date" class="filter-sel" onchange="renderDailyTab()">
       </div>
       <div class="toolbar" style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;">
-        <input class="search-box" id="daily-search" placeholder="Search serial, name, mobile, employee…" oninput="renderDailyTab()">
+        <input class="search-box" id="daily-search" placeholder="Search serial, name, mobile, employee, task…" oninput="renderDailyTab()">
+        <select class="filter-sel" id="daily-emp-filter" onchange="renderDailyTab()">
+          <option value="">All employees</option>
+        </select>
       </div>
       <div class="panel" style="margin-bottom:18px;">
         <div class="panel-header"><span class="panel-title">Daily Report Assistant</span></div>
@@ -1750,13 +1781,7 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
               <select id="dra-client" style="margin-top:6px;"></select>
             </div>
             <div class="form-group"><label>Assign to employee</label>
-              <select id="dra-emp">
-                <option>Karunakar</option>
-                <option>Summaiay Firdous</option>
-                <option>Sheeba Rani</option>
-                <option>Chandana</option>
-                <option>Suprathika</option>
-              </select>
+              <select id="dra-emp"></select>
             </div>
             <div class="form-group full"><label>Task</label>
               <input type="text" id="dra-task" placeholder="e.g. Sumayya generates a report">
@@ -1765,18 +1790,23 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
           <button class="btn btn-primary" style="margin-top:12px;" onclick="assignDailyTask()">Assign task for today</button>
         </div>
       </div>
-      <div class="two-col" style="margin-bottom:18px;">
-        <div class="panel"><div class="panel-header"><span class="panel-title">Today’s logins</span></div><div id="daily-logins" style="padding:16px;font-size:13px;"></div></div>
-        <div class="panel"><div class="panel-header"><span class="panel-title">My To-Do / Finish Today</span></div><div id="daily-my-todos" style="padding:16px;"></div></div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Today’s logins</span></div>
+        <div class="table-wrap"><table class="daily-table"><thead><tr><th>Serial</th><th>Client</th><th>Employee</th><th>Status</th><th>Channel</th></tr></thead><tbody id="daily-logins"></tbody></table></div>
+      </div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">My To-Do / Finish Today</span></div>
+        <div class="table-wrap"><table class="daily-table"><thead><tr><th>Client</th><th>Task</th><th>Assigned by</th><th>Status</th><th></th></tr></thead><tbody id="daily-my-todos"></tbody></table></div>
       </div>
       <div class="panel">
-        <div class="panel-header"><span class="panel-title">Team Finish Today lists</span></div>
+        <div class="panel-header"><span class="panel-title">Team daily lists</span></div>
         <div id="daily-team-todos" style="padding:16px;"></div>
       </div>
     </div>
+  </div>
 
-    <!-- LEADS (bank managers + channel partners) -->
-    <div class="main hidden" id="tab-leads">
+  <!-- MODULE: LEADS -->
+  <div id="module-leads" class="hidden main">
       <div class="page-header">
         <div><div class="page-title">Leads — bank visits</div><div class="page-sub">CRM-style records for bank managers and channel partners visited daily</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1793,7 +1823,6 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
         </select>
       </div>
       <div id="tracker-leads-list"></div>
-    </div>
   </div>
 
   <!-- MODULE 2: INVOICE (analyzer removed) -->
@@ -2678,7 +2707,7 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
         <div class="form-group full"><label>Email ID</label><input type="email" id="f-email" placeholder="customer@email.com"></div>
         <div class="form-group"><label>Date of login</label><input type="date" id="f-date"></div>
         <div class="form-group"><label>Channel</label><select id="f-channel"><option>Reference</option><option>Prakash</option><option>Mohan</option><option>Direct</option></select></div>
-        <div class="form-group"><label>Assigned to</label><select id="f-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option></select></div>
+        <div class="form-group"><label>Assigned to</label><select id="f-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option><option>Fara</option><option>Durga</option><option>Nikita</option><option>Rafeeq</option><option>Thimothi</option></select></div>
         <div class="form-group"><label>Status</label><select id="f-status"><option>Logged In</option><option>Pending</option><option>In Progress</option><option>Informed</option><option>Closed</option></select></div>
         <div class="form-group"><label>Total issues (auto)</label><input type="number" id="f-num-issues" value="0" readonly style="color:var(--text3);"></div>
         <div class="form-group"><label>CIBIL score</label><input type="number" id="f-score" placeholder="300–900" min="300" max="900"></div>
@@ -2721,12 +2750,31 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
     <div class="modal-head"><span class="modal-title">Upload document</span><button class="modal-close" onclick="closeUploadDocModal()">✕</button></div>
     <div class="modal-body">
       <div id="upload-doc-client" style="font-size:13px;color:var(--text2);margin-bottom:12px;"></div>
-      <div class="form-group" style="margin-bottom:12px;"><label>Written copy / file</label><input type="file" id="upload-doc-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.xls,.xlsx"></div>
-      <div class="form-group"><label>Note</label><input type="text" id="upload-doc-note" placeholder="e.g. Signed authorisation, NOC, ID copy"></div>
+      <div class="form-group" style="margin-bottom:12px;"><label>Document type</label>
+        <select id="upload-doc-type">
+          <option>PAN card</option>
+          <option>Aadhaar card</option>
+          <option>CIBIL report</option>
+          <option>Payment receipts</option>
+          <option>NOC</option>
+          <option>Other documents</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;"><label>Files (you can select more than one)</label><input type="file" id="upload-doc-file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.xls,.xlsx"></div>
+      <div class="form-group"><label>Note</label><input type="text" id="upload-doc-note" placeholder="Optional note"></div>
       <div id="upload-doc-list" style="margin-top:14px;"></div>
       <div id="upload-doc-status" style="font-size:12px;margin-top:8px;color:var(--text2);"></div>
     </div>
     <div class="modal-foot"><button class="btn" onclick="closeUploadDocModal()">Close</button><button class="btn btn-primary" onclick="saveClientDocument()">Save with client</button></div>
+  </div>
+</div>
+
+<!-- DOCUMENT PREVIEW -->
+<div id="doc-preview-modal" class="modal-overlay hidden">
+  <div class="modal" style="width:860px;">
+    <div class="modal-head"><span class="modal-title" id="doc-preview-title">Document</span><button class="modal-close" onclick="closeDocPreview()">✕</button></div>
+    <div class="modal-body" id="doc-preview-body"></div>
+    <div class="modal-foot"><button class="btn" onclick="closeDocPreview()">Close</button><button class="btn btn-primary" id="doc-preview-download">Download</button></div>
   </div>
 </div>
 
@@ -2747,7 +2795,7 @@ body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
         <div class="form-group"><label>Last visit</label><input type="date" id="tl-visit"></div>
         <div class="form-group"><label>Next follow-up</label><input type="date" id="tl-follow"></div>
         <div class="form-group"><label>Status</label><select id="tl-status"><option value="new">New</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option></select></div>
-        <div class="form-group"><label>Assigned to</label><select id="tl-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option></select></div>
+        <div class="form-group"><label>Assigned to</label><select id="tl-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option><option>Fara</option><option>Durga</option><option>Nikita</option><option>Rafeeq</option><option>Thimothi</option></select></div>
         <div class="form-group full"><label>CRM notes</label><textarea id="tl-notes" placeholder="Daily visit notes, referral potential…"></textarea></div>
       </div>
     </div>
@@ -3501,11 +3549,38 @@ window.partnerNames = partnerNames;
 document.addEventListener('DOMContentLoaded', function(){
   fillPartnerLoginSelect();
   renderChannelTabs();
+  if(typeof fillEmployeeSelects==='function') fillEmployeeSelects();
 });
 
 const PASSWORDS={'Karunakar':'veda@admin','Summaiay Firdous':'veda1234','Sheeba Rani':'veda1234','Chandana':'veda1234','Suprathika':'veda1234'};
 const OFFICE='9492251868';
-const EMPLOYEES=['Karunakar','Summaiay Firdous','Sheeba Rani','Chandana','Suprathika'];
+const EMPLOYEES=['Karunakar','Summaiay Firdous','Sheeba Rani','Chandana','Suprathika','Fara','Durga','Nikita','Rafeeq','Thimothi'];
+function fillEmployeeSelects(){
+  var opts=EMPLOYEES.map(function(e){return '<option>'+e+'</option>';}).join('');
+  ['f-emp','dra-emp','tl-emp'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    var cur=el.value; el.innerHTML=opts; if(EMPLOYEES.indexOf(cur)>=0) el.value=cur;
+  });
+  var login=document.getElementById('login-emp');
+  if(login){
+    var curL=login.value;
+    login.innerHTML='<option value="">— Choose employee —</option>'+opts;
+    if(curL) login.value=curL;
+  }
+  var filter=document.getElementById('filter-emp');
+  if(filter){
+    var curF=filter.value;
+    filter.innerHTML='<option value="">All employees</option>'+opts;
+    filter.value=curF;
+  }
+  var dailyF=document.getElementById('daily-emp-filter');
+  if(dailyF){
+    var curD=dailyF.value;
+    dailyF.innerHTML='<option value="">All employees</option>'+opts;
+    dailyF.value=curD;
+  }
+}
+fillEmployeeSelects();
 const ISSUE_TYPES=['Overdue','Written Off','Settled','DPD Error','Wrong Balance','Name Mismatch','Account Not Mine','Duplicate Entry','Wrong Address','Suit Filed','Other'];
 const BANKS=['ICICI Bank','HDFC Bank','SBI','Axis Bank','Kotak Bank','Yes Bank','IDFC Bank','IndusInd Bank','Canara Bank','Bank of Baroda','PNB','Union Bank','Federal Bank','RBL Bank','Bajaj Finance','Tata Capital','Muthoot Finance','L&T Finance','Other'];
 
@@ -3575,7 +3650,8 @@ window.doLogin=function(){
   }
   var emp=document.getElementById('login-emp').value;
   if(!emp){showToast('Please select your name.','error');return;}
-  if(PASSWORDS[emp]&&pass!==PASSWORDS[emp]){showToast('Wrong password.','error');return;}
+  if(!PASSWORDS[emp]){showToast('Login password is not set yet for '+emp+'. Ask the owner to add it.','error');return;}
+  if(pass!==PASSWORDS[emp]){showToast('Wrong password.','error');return;}
   userRole='team';
   partnerCompany=null;
   partnerCode=null;
@@ -3596,7 +3672,7 @@ window.doLogout=function(){
   sessionStorage.removeItem('veda_partner');
   sessionStorage.removeItem('veda_partner_code');
   currentUser=null;userRole='team';partnerCompany=null;partnerCode=null;
-  document.body.classList.remove('partner-mode','app-mod-tracker','app-mod-invoice','app-mod-partners','app-mod-crm','app-mod-attendance');
+  document.body.classList.remove('partner-mode','app-mod-tracker','app-mod-invoice','app-mod-partners','app-mod-crm','app-mod-attendance','app-mod-leads');
   document.getElementById('app-shell').classList.add('hidden');
   document.getElementById('login-pass').value='';
   showPublic('home');
@@ -3617,12 +3693,13 @@ function initApp(){
   onValue(ref(db,'activityLog'),function(s){var r=s.val()||{};activityLog=Object.values(r).sort(function(a,b){return (b.ts||0)-(a.ts||0);});renderActivityLog();});
   onValue(ref(db,'dailyTasks'),function(s){dailyTasks=s.val()||{};if(typeof renderDailyTab==='function')renderDailyTab();});
   applyRoleUI();
+  if(typeof fillEmployeeSelects==='function') fillEmployeeSelects();
 }
 
 window.switchModule=function(m){
-  document.body.classList.remove('app-mod-tracker','app-mod-invoice','app-mod-partners','app-mod-crm','app-mod-attendance');
+  document.body.classList.remove('app-mod-tracker','app-mod-invoice','app-mod-partners','app-mod-crm','app-mod-attendance','app-mod-leads');
   document.body.classList.add('app-mod-'+m);
-  ['module-tracker','module-invoice','module-partners','module-crm','module-attendance'].forEach(function(id){
+  ['module-tracker','module-invoice','module-partners','module-crm','module-attendance','module-leads'].forEach(function(id){
     var el=document.getElementById(id);
     if(!el) return;
     var show = (id==='module-'+m);
@@ -3631,22 +3708,23 @@ window.switchModule=function(m){
   });
   // Keep Reports inside Client Tracker only — never show on Invoice / CRM / Attendance / Partners
   if(m!=='tracker'){
-    ['dashboard','clients','reports','daily','leads'].forEach(function(id){
+    ['dashboard','clients','reports','daily'].forEach(function(id){
       var t=document.getElementById('tab-'+id);
       if(t){ t.classList.add('hidden'); }
     });
   } else {
     // Restore a tracker tab if all were hidden while visiting other modules
-    var anyVisible = ['dashboard','clients','reports','daily','leads'].some(function(id){
+    var anyVisible = ['dashboard','clients','reports','daily'].some(function(id){
       var t=document.getElementById('tab-'+id);
       return t && !t.classList.contains('hidden');
     });
     if(!anyVisible) showTab(userRole==='partner' ? 'clients' : 'dashboard');
   }
-  document.querySelectorAll('.mod-tab').forEach(function(b,i){
-    b.classList.toggle('active',['tracker','invoice','partners','crm','attendance'][i]===m);
+  document.querySelectorAll('.mod-tab').forEach(function(b){
+    b.classList.toggle('active', (b.getAttribute('onclick')||'').indexOf("switchModule('"+m+"')")>=0);
   });
   if(m==='crm' && typeof crmBuildContactList==='function') crmBuildContactList();
+  if(m==='leads' && typeof renderTrackerLeads==='function') renderTrackerLeads();
   if(m==='invoice'){
     var el=document.getElementById('invDate');
     if(el&&!el.value){el.value=new Date().toISOString().split('T')[0];if(typeof updateDate==='function')updateDate();if(typeof generateInvoice==='function')generateInvoice();}
@@ -3661,7 +3739,7 @@ function cArr(){return Object.keys(clients).map(function(k){var c=Object.assign(
 function addLog(msg){push(ref(db,'activityLog'),{msg:msg,by:currentUser,time:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),ts:Date.now()});}
 
 window.showTab=function(tab){
-  ['dashboard','clients','reports','daily','leads'].forEach(function(id){
+  ['dashboard','clients','reports','daily'].forEach(function(id){
     var el=document.getElementById('tab-'+id);
     if(el) el.classList.toggle('hidden',id!==tab);
   });
@@ -3670,7 +3748,6 @@ window.showTab=function(tab){
   });
   if(tab==='reports')renderReports();
   if(tab==='daily')renderDailyTab();
-  if(tab==='leads')renderTrackerLeads();
 };
 
 window.setChannelTab=function(ch){
@@ -3727,7 +3804,7 @@ function renderDashboard(){
   if(sbd) sbd.innerHTML=ss.map(function(s){
     var cnt=arr.filter(function(c){return c.status===s;}).length;
     var pct=Math.round(cnt/tot*100);
-    return '<div style="margin-bottom:14px">'
+    return '<div class="dash-status-row" style="border-left:4px solid '+cc[s]+'">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px;">'
       +'<span style="color:var(--text);font-weight:500;">'+s+'</span>'
       +'<span style="font-size:12px;font-weight:700;color:'+cc[s]+'">'+cnt+' ('+pct+'%)</span>'
@@ -3746,8 +3823,8 @@ function renderDashboard(){
     else{pe.innerHTML=pending.map(function(c){
       var sc={'Logged In':'#7C3AED','Pending':'#B45309','In Progress':'#185FA5'};
       var col=sc[c.status]||'#666';
-      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">'
-        +'<div><div style="font-size:13px;font-weight:600;color:var(--navy);">'+ini(c.name)+'</div>'
+      return '<div class="dash-pending-row" style="display:flex;align-items:center;justify-content:space-between;">'
+        +'<div><div style="font-size:13px;font-weight:600;color:var(--navy);">'+escHtml(c.name||ini(c.name))+'</div>'
         +'<div style="font-size:11px;color:var(--text3);">Serial: '+(c.bookno||'—')+'</div></div>'
         +'<span style="font-size:11px;font-weight:700;color:'+col+';background:'+col+'18;padding:3px 8px;border-radius:20px;">'+c.status+'</span>'
         +'</div>';
@@ -3765,19 +3842,19 @@ function renderDashboard(){
     if(!sorted.length){ie.innerHTML='<div style="color:var(--text3);font-size:13px;text-align:center;padding:12px;">No issues data yet</div>';}
     else{var mx=sorted[0][1]||1;ie.innerHTML=sorted.map(function(it){
       var pct=Math.round((it[1]/mx)*100);
-      return '<div style="margin-bottom:10px;">'
+      return '<div class="dash-issue-row">'
         +'<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">'
         +'<span style="color:var(--text);font-weight:500;">'+it[0]+'</span>'
         +'<span style="color:var(--navy);font-weight:700;">'+it[1]+'</span>'
         +'</div><div style="background:#f0f0ec;border-radius:20px;height:6px;">'
-        +'<div style="background:var(--navy);width:'+pct+'%;height:100%;border-radius:20px;"></div>'
+        +'<div style="background:#1D9E75;width:'+pct+'%;height:100%;border-radius:20px;"></div>'
         +'</div></div>';
     }).join('');}
   }
 }
 function renderActivityLog(){
   var el=document.getElementById('activity-log');if(!el)return;
-  el.innerHTML=activityLog.length===0?'<li style="color:var(--text3);font-size:13px;padding:8px 0;">No activity yet.</li>':activityLog.slice(0,12).map(function(l){return '<li><div class="tl-dot"></div><div><div style="color:var(--text);font-size:13px">'+l.msg+'</div><div style="font-size:11px;color:var(--text3);margin-top:2px">'+l.time+' — <strong>'+l.by+'</strong></div></div></li>';}).join('');
+  el.innerHTML=activityLog.length===0?'<li style="color:var(--text3);font-size:13px;padding:8px 0;">No activity yet.</li>':activityLog.slice(0,12).map(function(l){return '<li style="border:1px solid #cfe3f2;border-left:4px solid #1a8fc4;border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#f4f9fd;"><div class="tl-dot"></div><div><div style="color:var(--text);font-size:13px">'+l.msg+'</div><div style="font-size:11px;color:var(--text3);margin-top:2px">'+l.time+' — <strong>'+l.by+'</strong></div></div></li>';}).join('');
 }
 
 function statusBadge(s){
@@ -3824,7 +3901,7 @@ function renderTable(){
   if(countEl)countEl.textContent='Showing '+arr.length+' client'+(arr.length!==1?'s':'')+(activeChannel?' · '+activeChannel:'');
 
   // Employee avatar colors
-  var empColors={'Karunakar':'#1a1a2e','Summaiay Firdous':'#0f766e','Sheeba Rani':'#7c3aed','Chandana':'#b45309','Suprathika':'#be185d'};
+  var empColors={'Karunakar':'#1a1a2e','Summaiay Firdous':'#0f766e','Sheeba Rani':'#7c3aed','Chandana':'#b45309','Suprathika':'#be185d','Fara':'#0b4f78','Durga':'#1a8fc4','Nikita':'#9d174d','Rafeeq':'#365314','Thimothi':'#7c2d12'};
 
   tbody.innerHTML=arr.map(function(c,idx){
     var rowBg=idx%2===0?'#ffffff':'#fafaf9';
@@ -4009,7 +4086,7 @@ window.viewClient=function(key){
     '<div class="detail-row"><span class="detail-key">Remark</span><span class="detail-val">'+(c.remark||'—')+'</span></div>'+
     '</div>'+
     '<div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Bank-wise issues ('+bi.length+')</div>'+iHTML+'</div>'+
-    '<div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Documents</div>'+renderClientDocsHtml(c)+'</div>'+
+    '<div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Documents</div>'+renderClientDocsHtml(c, key)+'</div>'+
     (userRole==='partner'?'':'<div style="margin-top:16px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Update status</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
     ['Logged In','Pending','In Progress','Informed','Closed'].map(function(s){return '<button class="btn btn-sm" style="'+(c.status===s?'background:var(--navy);color:#fff;border-color:var(--green)':'')+'" onclick="quickStatus(\''+key+'\',\''+s+'\')">'+s+'</button>';}).join('')+'</div></div>');
   var foot='<button class="btn" onclick="closeViewModal()">Close</button>';
@@ -4119,7 +4196,8 @@ document.getElementById('partner-remark-modal').addEventListener('click',functio
 document.getElementById('client-panel-modal').addEventListener('click',function(e){if(e.target===this)closeClientPanel();});
 document.getElementById('upload-doc-modal').addEventListener('click',function(e){if(e.target===this)closeUploadDocModal();});
 document.getElementById('tracker-lead-modal').addEventListener('click',function(e){if(e.target===this)closeTrackerLeadModal();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();closeViewModal();closeWaModal();closePartnerRemark();closeClientPanel();closeUploadDocModal();closeTrackerLeadModal();}});
+document.getElementById('doc-preview-modal').addEventListener('click',function(e){if(e.target===this)closeDocPreview();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();closeViewModal();closeWaModal();closePartnerRemark();closeClientPanel();closeUploadDocModal();closeTrackerLeadModal();closeDocPreview();}});
 
 function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function clientDocsArr(c){
@@ -4128,12 +4206,65 @@ function clientDocsArr(c){
   if(Array.isArray(d)) return d.filter(Boolean);
   return Object.keys(d).map(function(k){var x=d[k]||{}; x._id=k; return x;});
 }
-function renderClientDocsHtml(c){
+function dataUrlToBlob(dataUrl){
+  var parts=String(dataUrl||'').split(',');
+  var header=parts[0]||'';
+  var mime=(header.match(/:(.*?);/)||[])[1]||'application/octet-stream';
+  var raw=parts[1]||'';
+  var bin;
+  if(/;base64/i.test(header)) bin=atob(raw);
+  else bin=decodeURIComponent(raw);
+  var arr=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+function docBlobUrl(doc){
+  if(!doc||!doc.url) return '';
+  if(String(doc.url).indexOf('data:')===0) return URL.createObjectURL(dataUrlToBlob(doc.url));
+  return doc.url;
+}
+window.openClientDocument=function(clientKey, idx){
+  var c=clients[clientKey]; if(!c) return;
   var docs=clientDocsArr(c);
+  var doc=docs[idx]; if(!doc||!doc.url){showToast('File not found.','error');return;}
+  var blobUrl=docBlobUrl(doc);
+  var title=(doc.docType?doc.docType+' · ':'')+(doc.name||'Document');
+  document.getElementById('doc-preview-title').textContent=title;
+  var body=document.getElementById('doc-preview-body');
+  var mime=(doc.type||'')+(doc.url||'');
+  if(/image\//.test(doc.type||'') || /\.(png|jpe?g|webp|gif)$/i.test(doc.name||'')){
+    body.innerHTML='<img class="doc-preview-img" src="'+blobUrl+'" alt="'+escHtml(doc.name||'Document')+'">';
+  } else if((doc.type||'').indexOf('pdf')>=0 || /\.pdf$/i.test(doc.name||'') || String(doc.url).indexOf('application/pdf')>=0){
+    body.innerHTML='<iframe class="doc-preview-frame" src="'+blobUrl+'" title="'+escHtml(doc.name||'PDF')+'"></iframe>';
+  } else {
+    body.innerHTML='<p style="font-size:13px;color:var(--text2);">This file type may not preview in the browser. Use Download to save it on this computer.</p><iframe class="doc-preview-frame" src="'+blobUrl+'" title="'+escHtml(doc.name||'File')+'"></iframe>';
+  }
+  document.getElementById('doc-preview-download').onclick=function(){downloadClientDocument(clientKey, idx);};
+  document.getElementById('doc-preview-modal').classList.remove('hidden');
+};
+window.downloadClientDocument=function(clientKey, idx){
+  var c=clients[clientKey]; if(!c) return;
+  var doc=clientDocsArr(c)[idx]; if(!doc||!doc.url){showToast('File not found.','error');return;}
+  var blobUrl=docBlobUrl(doc);
+  var a=document.createElement('a');
+  a.href=blobUrl;
+  a.download=doc.name||'document';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ try{ URL.revokeObjectURL(blobUrl); }catch(e){} }, 4000);
+  showToast('Download started on this computer.');
+};
+window.closeDocPreview=function(){
+  var m=document.getElementById('doc-preview-modal');
+  if(m) m.classList.add('hidden');
+};
+function renderClientDocsHtml(c, clientKey){
+  var docs=clientDocsArr(c);
+  var key=clientKey||c._key||uploadDocKey||currentViewId||'';
   if(!docs.length) return '<span style="color:var(--text3);font-size:13px;">No documents uploaded yet.</span>';
-  return docs.map(function(doc){
-    var href=doc.url||'#';
-    return '<div class="doc-row"><div><div style="font-weight:600;">'+escHtml(doc.name||'File')+'</div><div style="font-size:11px;color:var(--text3);">'+(doc.note?escHtml(doc.note)+' · ':'')+(doc.uploadedBy||'')+' · '+(doc.uploadedAt||'')+'</div></div>'+(doc.url?'<a href="'+escHtml(doc.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>';
+  return docs.map(function(doc, idx){
+    return '<div class="doc-row"><div><div style="font-weight:600;">'+escHtml(doc.docType||'Other documents')+' · '+escHtml(doc.name||'File')+'</div><div style="font-size:11px;color:var(--text3);">'+(doc.note?escHtml(doc.note)+' · ':'')+(doc.uploadedBy||'')+' · '+(doc.uploadedAt||'')+'</div></div><div class="doc-actions">'+(doc.url?'<button class="btn btn-sm" onclick="openClientDocument(\''+key+'\','+idx+')">Open</button><button class="btn btn-sm btn-primary" onclick="downloadClientDocument(\''+key+'\','+idx+')">Download</button>':'')+'</div></div>';
   }).join('');
 }
 function personRecords(c){
@@ -4192,42 +4323,55 @@ window.openUploadDocModal=function(key){
   document.getElementById('upload-doc-client').textContent=(c.bookno?c.bookno+' · ':'')+(c.name||'Client');
   document.getElementById('upload-doc-file').value='';
   document.getElementById('upload-doc-note').value='';
+  if(document.getElementById('upload-doc-type')) document.getElementById('upload-doc-type').value='PAN card';
   document.getElementById('upload-doc-status').textContent='';
-  document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml(c);
+  document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml(c, key);
   document.getElementById('upload-doc-modal').classList.remove('hidden');
 };
 window.closeUploadDocModal=function(){var m=document.getElementById('upload-doc-modal'); if(m) m.classList.add('hidden'); uploadDocKey=null;};
+function readFileAsDataUrl(file){
+  return new Promise(function(resolve, reject){
+    var reader=new FileReader();
+    reader.onload=function(){resolve(reader.result);};
+    reader.onerror=function(){reject(new Error('Could not read '+file.name));};
+    reader.readAsDataURL(file);
+  });
+}
 window.saveClientDocument=function(){
   if(!uploadDocKey||!clients[uploadDocKey]){showToast('Client not found.','error');return;}
   var fileEl=document.getElementById('upload-doc-file');
-  var file=fileEl&&fileEl.files&&fileEl.files[0];
-  if(!file){showToast('Choose a file to upload.','error');return;}
-  if(file.size>1500000){showToast('File is too large. Keep it under 1.5 MB.','error');return;}
+  var files=fileEl&&fileEl.files?Array.prototype.slice.call(fileEl.files):[];
+  if(!files.length){showToast('Choose one or more files to upload.','error');return;}
+  for(var i=0;i<files.length;i++){
+    if(files[i].size>1500000){showToast(files[i].name+' is too large. Keep each file under 1.5 MB.','error');return;}
+  }
   var status=document.getElementById('upload-doc-status');
-  status.textContent='Saving file with client…';
-  var reader=new FileReader();
-  reader.onload=function(){
-    var docs=clientDocsArr(clients[uploadDocKey]).map(function(d){return {name:d.name,type:d.type,size:d.size,url:d.url,note:d.note,uploadedBy:d.uploadedBy,uploadedAt:d.uploadedAt,ts:d.ts};});
-    docs.push({
-      name:file.name,
-      type:file.type||'',
-      size:file.size,
-      url:reader.result,
-      note:(document.getElementById('upload-doc-note').value||'').trim(),
-      uploadedBy:currentUser,
-      uploadedAt:new Date().toLocaleString('en-IN'),
-      ts:Date.now()
+  var docType=(document.getElementById('upload-doc-type')||{}).value||'Other documents';
+  var note=(document.getElementById('upload-doc-note').value||'').trim();
+  status.textContent='Saving '+files.length+' file'+(files.length!==1?'s':'')+' with client…';
+  Promise.all(files.map(readFileAsDataUrl)).then(function(urls){
+    var docs=clientDocsArr(clients[uploadDocKey]).map(function(d){return {name:d.name,type:d.type,size:d.size,url:d.url,note:d.note,docType:d.docType||'Other documents',uploadedBy:d.uploadedBy,uploadedAt:d.uploadedAt,ts:d.ts};});
+    files.forEach(function(file, idx){
+      docs.push({
+        name:file.name,
+        type:file.type||'',
+        size:file.size,
+        url:urls[idx],
+        docType:docType,
+        note:note,
+        uploadedBy:currentUser,
+        uploadedAt:new Date().toLocaleString('en-IN'),
+        ts:Date.now()
+      });
     });
-    update(ref(db,'clients/'+uploadDocKey),{documents:docs,updatedBy:currentUser,ts:Date.now()}).then(function(){
+    return update(ref(db,'clients/'+uploadDocKey),{documents:docs,updatedBy:currentUser,ts:Date.now()}).then(function(){
       addLog('Document uploaded for '+(clients[uploadDocKey].bookno||'')+' '+clients[uploadDocKey].name+' by '+currentUser);
-      showToast('Document saved with client.');
+      showToast(files.length+' document'+(files.length!==1?'s':'')+' saved with client.');
       status.textContent='Saved.';
-      document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml({documents:docs});
+      document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml({documents:docs,_key:uploadDocKey}, uploadDocKey);
       fileEl.value='';
-    }).catch(function(e){showToast('Upload failed: '+e.message,'error');status.textContent='';});
-  };
-  reader.onerror=function(){showToast('Could not read file.','error');};
-  reader.readAsDataURL(file);
+    });
+  }).catch(function(e){showToast('Upload failed: '+e.message,'error');status.textContent='';});
 };
 
 function todayISO(){return new Date().toISOString().split('T')[0];}
@@ -4267,48 +4411,55 @@ window.markDailyTask=function(key,status){
     showToast(status==='done'?'Marked finished.':'Moved back to To-Do.');
   });
 };
-function todoHtml(list, emptyText){
-  if(!list.length) return '<div style="color:var(--text3);font-size:13px;">'+emptyText+'</div>';
-  return list.map(function(t){
-    var done=t.status==='done';
-    return '<div class="todo-item'+(done?' done':'')+'"><div style="font-weight:700;color:var(--navy);">'+escHtml(t.task||'')+'</div>'+
-      '<div style="font-size:12px;color:var(--text2);margin-top:3px;">'+(t.bookno?escHtml(t.bookno)+' · ':'')+escHtml(t.clientName||'')+' · '+escHtml(t.employee||'')+'</div>'+
-      '<div style="margin-top:8px;display:flex;gap:6px;">'+
-      (done?'<button class="btn btn-sm" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'todo\')">Move to To-Do</button>':'<button class="btn btn-sm btn-primary" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'done\')">Finish Today</button>')+
-      '</div></div>';
-  }).join('');
+function dailyTaskRow(t){
+  var done=t.status==='done';
+  var key=t.clientKey||'';
+  var nameBtn=key?'<button class="daily-name-btn" data-k="'+escHtml(key)+'" onclick="openClientPanel(this.dataset.k)">'+escHtml(t.clientName||'Client')+'</button>':'<span>'+escHtml(t.clientName||'—')+'</span>';
+  return '<tr>'+
+    '<td>'+nameBtn+(t.bookno?'<div style="font-size:11px;color:var(--text3);">'+escHtml(t.bookno)+'</div>':'')+'</td>'+
+    '<td>'+escHtml(t.task||'')+'</td>'+
+    '<td>'+escHtml(t.assignedBy||'—')+'</td>'+
+    '<td>'+(done?'Finished':'To-Do')+'</td>'+
+    '<td>'+(done?'<button class="btn btn-sm" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'todo\')">To-Do</button>':'<button class="btn btn-sm btn-primary" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'done\')">Finish Today</button>')+'</td>'+
+  '</tr>';
 }
 window.renderDailyTab=function(){
+  fillEmployeeSelects();
   var dateEl=document.getElementById('daily-date');
   if(dateEl && !dateEl.value) dateEl.value=todayISO();
   var day=(dateEl&&dateEl.value)||todayISO();
   var q=((document.getElementById('daily-search')||{}).value||'').toLowerCase();
+  var empFilter=((document.getElementById('daily-emp-filter')||{}).value||'');
   filterDraClients();
   var logins=cArr().filter(function(c){
     if(c.date!==day) return false;
+    if(empFilter && c.employee!==empFilter) return false;
     if(!q) return true;
     return (c.bookno||'').toLowerCase().indexOf(q)>=0||(c.name||'').toLowerCase().indexOf(q)>=0||(c.mobile||'').indexOf(q)>=0||(c.employee||'').toLowerCase().indexOf(q)>=0;
   });
   var loginBox=document.getElementById('daily-logins');
   if(loginBox){
     loginBox.innerHTML=logins.length?logins.map(function(c){
-      return '<div class="report-row"><span>'+(c.bookno?escHtml(c.bookno)+' · ':'')+escHtml(c.name||'')+'</span><strong>'+escHtml(c.employee||'')+'</strong></div>';
-    }).join(''):'<div style="color:var(--text3);">No logins on this date.</div>';
+      return '<tr><td>'+escHtml(c.bookno||'—')+'</td><td><button class="daily-name-btn" data-k="'+c._key+'" onclick="openClientPanel(this.dataset.k)">'+escHtml(c.name||'Client')+'</button></td><td>'+escHtml(c.employee||'—')+'</td><td>'+statusBadge(c.status)+'</td><td>'+escHtml(c.channel||'—')+'</td></tr>';
+    }).join(''):'<tr><td colspan="5" style="color:var(--text3);">No logins on this date.</td></tr>';
   }
   var tasks=dailyTaskArr().filter(function(t){
     if(t.date!==day) return false;
+    if(empFilter && t.employee!==empFilter) return false;
     if(!q) return true;
     return (t.clientName||'').toLowerCase().indexOf(q)>=0||(t.bookno||'').toLowerCase().indexOf(q)>=0||(t.task||'').toLowerCase().indexOf(q)>=0||(t.employee||'').toLowerCase().indexOf(q)>=0;
   });
   var mine=tasks.filter(function(t){return t.employee===currentUser;});
   var myBox=document.getElementById('daily-my-todos');
-  if(myBox) myBox.innerHTML=todoHtml(mine,'No tasks assigned to you for this day.');
+  if(myBox) myBox.innerHTML=mine.length?mine.map(dailyTaskRow).join(''):'<tr><td colspan="5" style="color:var(--text3);">No tasks assigned to you for this day.</td></tr>';
   var teamBox=document.getElementById('daily-team-todos');
   if(teamBox){
-    teamBox.innerHTML=EMPLOYEES.map(function(emp){
+    var emps=empFilter?[empFilter]:EMPLOYEES;
+    teamBox.innerHTML='<div class="daily-emp-grid">'+emps.map(function(emp){
       var list=tasks.filter(function(t){return t.employee===emp;});
-      return '<div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">'+escHtml(emp)+' · To-Do / Finish Today</div>'+todoHtml(list,'No tasks')+'</div>';
-    }).join('');
+      var rows=list.length?list.map(dailyTaskRow).join(''):'<tr><td colspan="5" style="color:var(--text3);">No tasks</td></tr>';
+      return '<div class="daily-emp-card"><h4>'+escHtml(emp)+' · '+list.length+' task'+(list.length!==1?'s':'')+'</h4><div class="table-wrap"><table class="daily-table"><thead><tr><th>Client</th><th>Task</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+    }).join('')+'</div>';
   }
 };
 
@@ -5598,6 +5749,11 @@ const EMPLOYEES = [
   { id: 'summaiay',  name: 'Summaiay Firdous', salary: 23000 },
   { id: 'sheeba',    name: 'Sheeba Rani',       salary: 12000 },
   { id: 'chandana',  name: 'Chandana',          salary: 12000 },
+  { id: 'fara',      name: 'Fara',              salary: 0 },
+  { id: 'durga',     name: 'Durga',             salary: 0 },
+  { id: 'nikita',    name: 'Nikita',            salary: 0 },
+  { id: 'rafeeq',    name: 'Rafeeq',            salary: 0 },
+  { id: 'thimothi',  name: 'Thimothi',          salary: 0 },
 ];
 
 const STATUS_CYCLE = ['', 'P', 'A', 'H', 'L', 'CL'];
