@@ -80,6 +80,27 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14
 
 /* Client tracker */
 .stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.clickable-ref,.clickable-name{cursor:pointer}
+.clickable-name:hover,.clickable-ref:hover{text-decoration:underline}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;min-height:160px;padding:8px 4px 0;overflow-x:auto}
+.chart-col{flex:1;min-width:36px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.chart-bar{width:100%;max-width:42px;background:linear-gradient(180deg,#1a8fc4,#0a2744);border-radius:6px 6px 2px 2px;min-height:4px}
+.chart-val{font-size:11px;font-weight:700;color:var(--navy)}
+.chart-lbl{font-size:10px;color:var(--text2);text-align:center;line-height:1.2;max-width:64px}
+.panel-dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.panel-dash-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.panel-dash-card .k{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+.panel-dash-card .v{font-size:26px;font-weight:800;color:var(--navy);margin-top:4px}
+.doc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.todo-item{padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:#fff}
+.todo-item.done{opacity:.65;background:#f0fdf4}
+.lead-crm-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;margin-bottom:10px}
+.actions-menu{position:relative;display:inline-block}
+.actions-menu-list{display:none;position:absolute;right:0;top:100%;z-index:20;background:#fff;border:1px solid var(--border);border-radius:8px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px}
+.actions-menu.open .actions-menu-list{display:block}
+.actions-menu-list button{display:block;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;font:inherit;font-size:12px;border-radius:6px}
+.actions-menu-list button:hover{background:var(--surface2)}
+@media(max-width:900px){.panel-dash-grid,.stats-row{grid-template-columns:1fr 1fr}}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,0.06);cursor:default;}
 .stat-label{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
 .stat-value{font-size:28px;font-weight:700;color:var(--navy);line-height:1}.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
@@ -1228,7 +1249,9 @@ body.partner-mode .mod-tab[onclick*="crm"],
 body.partner-mode .mod-tab[onclick*="attendance"],
 body.partner-mode .mod-tab[onclick*="partners"]{display:none!important;}
 body.partner-mode #ch-tabs-wrap{display:none!important;}
-body.partner-mode #tab-reports{display:none!important;}
+body.partner-mode #tab-reports,
+body.partner-mode #tab-daily,
+body.partner-mode #tab-leads{display:none!important;}
 /* Only show Client Tracker (and its Reports) when that module is active */
 body:not(.app-mod-tracker) #module-tracker{display:none!important;}
 body:not(.app-mod-invoice) #module-invoice{display:none!important;}
@@ -1237,8 +1260,12 @@ body:not(.app-mod-crm) #module-crm{display:none!important;}
 body:not(.app-mod-attendance) #module-attendance{display:none!important;}
 body:not(.app-mod-tracker) #tab-reports,
 body:not(.app-mod-tracker) #tab-dashboard,
-body:not(.app-mod-tracker) #tab-clients{display:none!important;}
-body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
+body:not(.app-mod-tracker) #tab-clients,
+body:not(.app-mod-tracker) #tab-daily,
+body:not(.app-mod-tracker) #tab-leads{display:none!important;}
+body.partner-mode .sub-tab[onclick*="reports"],
+body.partner-mode .sub-tab[onclick*="daily"],
+body.partner-mode .sub-tab[onclick*="leads"]{display:none!important;}
 
 @media(max-width:900px){
   .pub-hero-wrap,.about-grid,.pay-grid,.pub-knowledge,.pub-footer-grid,.contact-strip,.pub-cards,.pub-cards.four,.pub-hero-points{grid-template-columns:1fr;}
@@ -1551,6 +1578,8 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
       <button class="sub-tab active" onclick="showTab('dashboard')">Dashboard</button>
       <button class="sub-tab" onclick="showTab('clients')">Clients</button>
       <button class="sub-tab" onclick="showTab('reports')">Reports</button>
+      <button class="sub-tab" onclick="showTab('daily')">Daily</button>
+      <button class="sub-tab" onclick="showTab('leads')">Leads</button>
     </div>
 
     <!-- DASHBOARD -->
@@ -1675,12 +1704,95 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
         <div><div class="page-title">Reports &amp; summary</div><div class="page-sub">Live data from Firebase</div></div>
         <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
       </div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Graphical dashboard</span></div>
+        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;">Month-wise logins</div>
+            <div id="report-month-chart" class="chart-bars"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;">Channel-wise logins</div>
+            <div id="report-channel-chart" class="chart-bars"></div>
+          </div>
+        </div>
+      </div>
       <div class="two-col">
         <div class="panel"><div class="panel-header"><span class="panel-title">By channel</span></div><div id="report-channel" style="padding:16px;"></div></div>
         <div class="panel"><div class="panel-header"><span class="panel-title">By employee</span></div><div id="report-emp" style="padding:16px;"></div></div>
-        <div class="panel"><div class="panel-header"><span class="panel-title">Pending &amp; in progress</span></div><div id="report-pending" style="padding:16px;font-size:13px;"></div></div>
-        <div class="panel"><div class="panel-header"><span class="panel-title">Issue type frequency</span></div><div id="report-issues" style="padding:16px;font-size:13px;"></div></div>
       </div>
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-header"><span class="panel-title">All login data</span></div>
+        <div class="table-wrap" style="padding:0;">
+          <table>
+            <thead><tr><th>Serial</th><th>Customer</th><th>Score</th><th>Login date</th><th>Channel</th><th>Assigned</th><th>Status</th></tr></thead>
+            <tbody id="report-all-logins"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY -->
+    <div class="main hidden" id="tab-daily">
+      <div class="page-header">
+        <div><div class="page-title">Daily information</div><div class="page-sub">Search clients, assign today’s work, and track Finish Today tasks</div></div>
+        <input type="date" id="daily-date" class="filter-sel" onchange="renderDailyTab()">
+      </div>
+      <div class="toolbar" style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;">
+        <input class="search-box" id="daily-search" placeholder="Search serial, name, mobile, employee…" oninput="renderDailyTab()">
+      </div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header"><span class="panel-title">Daily Report Assistant</span></div>
+        <div style="padding:16px;">
+          <div class="form-grid">
+            <div class="form-group"><label>Search / select client</label>
+              <input type="text" id="dra-client-search" placeholder="Type name or serial…" oninput="filterDraClients()">
+              <select id="dra-client" style="margin-top:6px;"></select>
+            </div>
+            <div class="form-group"><label>Assign to employee</label>
+              <select id="dra-emp">
+                <option>Karunakar</option>
+                <option>Summaiay Firdous</option>
+                <option>Sheeba Rani</option>
+                <option>Chandana</option>
+                <option>Suprathika</option>
+              </select>
+            </div>
+            <div class="form-group full"><label>Task</label>
+              <input type="text" id="dra-task" placeholder="e.g. Sumayya generates a report">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="assignDailyTask()">Assign task for today</button>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:18px;">
+        <div class="panel"><div class="panel-header"><span class="panel-title">Today’s logins</span></div><div id="daily-logins" style="padding:16px;font-size:13px;"></div></div>
+        <div class="panel"><div class="panel-header"><span class="panel-title">My To-Do / Finish Today</span></div><div id="daily-my-todos" style="padding:16px;"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Team Finish Today lists</span></div>
+        <div id="daily-team-todos" style="padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- LEADS (bank managers + channel partners) -->
+    <div class="main hidden" id="tab-leads">
+      <div class="page-header">
+        <div><div class="page-title">Leads — bank visits</div><div class="page-sub">CRM-style records for bank managers and channel partners visited daily</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openTrackerLeadModal('manager',-1)">+ Bank manager</button>
+          <button class="btn" onclick="openTrackerLeadModal('partner',-1)">+ Channel partner</button>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;">
+        <input class="search-box" id="leads-search" placeholder="Search manager, bank, partner, mobile, branch…" oninput="renderTrackerLeads()">
+        <select class="filter-sel" id="leads-type" onchange="renderTrackerLeads()">
+          <option value="">All leads</option>
+          <option value="manager">Bank managers</option>
+          <option value="partner">Channel partners</option>
+        </select>
+      </div>
+      <div id="tracker-leads-list"></div>
     </div>
   </div>
 
@@ -2042,7 +2154,7 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
       <div class="card" style="padding:0;overflow:hidden">
         <div class="tbl-wrap">
           <table>
-            <thead><tr><th>#</th><th>Manager Name</th><th>Mobile</th><th>Bank Name</th><th>Actions</th></tr></thead>
+            <thead><tr><th>#</th><th>Manager Name</th><th>Mobile</th><th>Bank / Branch</th><th>Designation</th><th>Last visit</th><th>Actions</th></tr></thead>
             <tbody id="mg-tbody"></tbody>
           </table>
         </div>
@@ -2291,8 +2403,20 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
       <div class="fg"><div class="fl">Manager Name *</div><input type="text" id="mg-name" placeholder="Manager full name"></div>
       <div class="fg"><div class="fl">Mobile Number *</div><input type="text" id="mg-mobile" placeholder="10-digit mobile"></div>
     </div>
-    <div class="fg"><div class="fl">Bank Name *</div><input type="text" id="mg-bank" placeholder="e.g. Axis Bank, SBI, HDFC"></div>
-    <div class="fg"><div class="fl">Notes</div><textarea id="mg-notes" placeholder="Notes..."></textarea></div>
+    <div class="fg2">
+      <div class="fg"><div class="fl">Bank Name *</div><input type="text" id="mg-bank" placeholder="e.g. Axis Bank, SBI, HDFC"></div>
+      <div class="fg"><div class="fl">Branch</div><input type="text" id="mg-branch" placeholder="Branch / city"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><div class="fl">Designation</div><input type="text" id="mg-desig" placeholder="e.g. Branch Manager"></div>
+      <div class="fg"><div class="fl">Email</div><input type="email" id="mg-email" placeholder="manager@bank.com"></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><div class="fl">Last visit</div><input type="date" id="mg-visit"></div>
+      <div class="fg"><div class="fl">Next follow-up</div><input type="date" id="mg-follow"></div>
+    </div>
+    <div class="fg"><div class="fl">Lead status</div><select id="mg-status"><option value="new">New</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option></select></div>
+    <div class="fg"><div class="fl">Notes</div><textarea id="mg-notes" placeholder="Visit notes, referral interest..."></textarea></div>
     <button class="btn btn-g" style="width:100%;padding:11px;margin-top:4px" id="mg-save-btn" onclick="crmSaveManager()">✅ Save Manager</button>
   </div>
 </div>
@@ -2557,6 +2681,10 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
         <div class="form-group"><label>Assigned to</label><select id="f-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option></select></div>
         <div class="form-group"><label>Status</label><select id="f-status"><option>Logged In</option><option>Pending</option><option>In Progress</option><option>Informed</option><option>Closed</option></select></div>
         <div class="form-group"><label>Total issues (auto)</label><input type="number" id="f-num-issues" value="0" readonly style="color:var(--text3);"></div>
+        <div class="form-group"><label>CIBIL score</label><input type="number" id="f-score" placeholder="300–900" min="300" max="900"></div>
+        <div class="form-group"><label>Recovery Email ID</label><input type="email" id="f-recovery-email" placeholder="recovery@email.com"></div>
+        <div class="form-group"><label>Person Name</label><input type="text" id="f-recovery-name" placeholder="Recovery person name"></div>
+        <div class="form-group"><label>Recovery Password</label><input type="text" id="f-recovery-pass" placeholder="Recovery password"></div>
       </div>
       <div class="section-label">Bank-wise issues</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Add one row per bank — bank name, loan/account number, issue type.</div>
@@ -2575,6 +2703,55 @@ body.partner-mode .sub-tab[onclick*="reports"]{display:none!important;}
     <div class="modal-head"><span class="modal-title">Client details</span><button class="modal-close" onclick="closeViewModal()">✕</button></div>
     <div class="modal-body" id="view-body"></div>
     <div class="modal-foot" id="view-foot"></div>
+  </div>
+</div>
+
+<!-- CLIENT PANEL DASHBOARD -->
+<div id="client-panel-modal" class="modal-overlay hidden">
+  <div class="modal" style="width:720px;">
+    <div class="modal-head"><span class="modal-title" id="client-panel-title">Client panel</span><button class="modal-close" onclick="closeClientPanel()">✕</button></div>
+    <div class="modal-body" id="client-panel-body"></div>
+    <div class="modal-foot"><button class="btn" onclick="closeClientPanel()">Close</button><button class="btn btn-primary" id="client-panel-view-btn">Open full details</button></div>
+  </div>
+</div>
+
+<!-- UPLOAD DOCUMENT MODAL -->
+<div id="upload-doc-modal" class="modal-overlay hidden">
+  <div class="modal" style="width:560px;">
+    <div class="modal-head"><span class="modal-title">Upload document</span><button class="modal-close" onclick="closeUploadDocModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="upload-doc-client" style="font-size:13px;color:var(--text2);margin-bottom:12px;"></div>
+      <div class="form-group" style="margin-bottom:12px;"><label>Written copy / file</label><input type="file" id="upload-doc-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.xls,.xlsx"></div>
+      <div class="form-group"><label>Note</label><input type="text" id="upload-doc-note" placeholder="e.g. Signed authorisation, NOC, ID copy"></div>
+      <div id="upload-doc-list" style="margin-top:14px;"></div>
+      <div id="upload-doc-status" style="font-size:12px;margin-top:8px;color:var(--text2);"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeUploadDocModal()">Close</button><button class="btn btn-primary" onclick="saveClientDocument()">Save with client</button></div>
+  </div>
+</div>
+
+<!-- TRACKER LEAD MODAL -->
+<div id="tracker-lead-modal" class="modal-overlay hidden">
+  <div class="modal" style="width:640px;">
+    <div class="modal-head"><span class="modal-title" id="tracker-lead-title">Add lead</span><button class="modal-close" onclick="closeTrackerLeadModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tl-kind" value="manager">
+      <input type="hidden" id="tl-idx" value="-1">
+      <div class="form-grid">
+        <div class="form-group"><label>Name *</label><input type="text" id="tl-name" placeholder="Full name"></div>
+        <div class="form-group"><label>Mobile *</label><input type="text" id="tl-mobile" placeholder="10-digit mobile" maxlength="10"></div>
+        <div class="form-group"><label id="tl-org-label">Bank / company *</label><input type="text" id="tl-org" placeholder="Bank or partner firm"></div>
+        <div class="form-group"><label>Branch / location</label><input type="text" id="tl-branch" placeholder="Branch or city"></div>
+        <div class="form-group"><label>Designation</label><input type="text" id="tl-desig" placeholder="Branch Manager / Partner"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="tl-email" placeholder="email@bank.com"></div>
+        <div class="form-group"><label>Last visit</label><input type="date" id="tl-visit"></div>
+        <div class="form-group"><label>Next follow-up</label><input type="date" id="tl-follow"></div>
+        <div class="form-group"><label>Status</label><select id="tl-status"><option value="new">New</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option></select></div>
+        <div class="form-group"><label>Assigned to</label><select id="tl-emp"><option>Karunakar</option><option>Summaiay Firdous</option><option>Sheeba Rani</option><option>Chandana</option><option>Suprathika</option></select></div>
+        <div class="form-group full"><label>CRM notes</label><textarea id="tl-notes" placeholder="Daily visit notes, referral potential…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeTrackerLeadModal()">Cancel</button><button class="btn btn-primary" onclick="saveTrackerLead()">Save lead</button></div>
   </div>
 </div>
 
@@ -3340,7 +3517,7 @@ const WA_CHANNELS={
   'Direct':{ type:'direct', note:'This will send directly to the customer. Make sure WhatsApp Web is logged in with 9492251868.'}
 };
 
-let clients={},activityLog=[],currentUser=null,editId=null,currentViewId=null,currentWaClient=null,activeChannel='';
+let clients={},activityLog=[],dailyTasks={},currentUser=null,editId=null,currentViewId=null,currentWaClient=null,activeChannel='',uploadDocKey=null,clientPanelKey=null;
 
 function setSS(s,l){document.getElementById('sync-dot').className='sync-dot '+s;document.getElementById('sync-label').textContent=l;}
 function showToast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast toast-'+(type||'success')+' show';setTimeout(function(){t.classList.remove('show');},3200);}
@@ -3436,8 +3613,9 @@ function initApp(){
   setSS('syncing','Connecting…');
   if(window._checkKeysOnLogin) window._checkKeysOnLogin();
   // channelPartners already live-synced from page load via bindChannelPartners()
-  onValue(ref(db,'clients'),function(s){clients=s.val()||{};setSS('online','Live — all changes synced');renderDashboard();renderTable();renderReports();renderPartnersTable();},function(e){setSS('error','Connection error');showToast('Firebase error: '+e.message,'error');});
+  onValue(ref(db,'clients'),function(s){clients=s.val()||{};setSS('online','Live — all changes synced');renderDashboard();renderTable();renderReports();renderPartnersTable();if(typeof renderDailyTab==='function')renderDailyTab();},function(e){setSS('error','Connection error');showToast('Firebase error: '+e.message,'error');});
   onValue(ref(db,'activityLog'),function(s){var r=s.val()||{};activityLog=Object.values(r).sort(function(a,b){return (b.ts||0)-(a.ts||0);});renderActivityLog();});
+  onValue(ref(db,'dailyTasks'),function(s){dailyTasks=s.val()||{};if(typeof renderDailyTab==='function')renderDailyTab();});
   applyRoleUI();
 }
 
@@ -3453,13 +3631,13 @@ window.switchModule=function(m){
   });
   // Keep Reports inside Client Tracker only — never show on Invoice / CRM / Attendance / Partners
   if(m!=='tracker'){
-    ['dashboard','clients','reports'].forEach(function(id){
+    ['dashboard','clients','reports','daily','leads'].forEach(function(id){
       var t=document.getElementById('tab-'+id);
       if(t){ t.classList.add('hidden'); }
     });
   } else {
     // Restore a tracker tab if all were hidden while visiting other modules
-    var anyVisible = ['dashboard','clients','reports'].some(function(id){
+    var anyVisible = ['dashboard','clients','reports','daily','leads'].some(function(id){
       var t=document.getElementById('tab-'+id);
       return t && !t.classList.contains('hidden');
     });
@@ -3483,9 +3661,16 @@ function cArr(){return Object.keys(clients).map(function(k){var c=Object.assign(
 function addLog(msg){push(ref(db,'activityLog'),{msg:msg,by:currentUser,time:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),ts:Date.now()});}
 
 window.showTab=function(tab){
-  ['dashboard','clients','reports'].forEach(function(id){document.getElementById('tab-'+id).classList.toggle('hidden',id!==tab);});
-  document.querySelectorAll('.sub-tab').forEach(function(b,i){b.classList.toggle('active',['dashboard','clients','reports'][i]===tab);});
+  ['dashboard','clients','reports','daily','leads'].forEach(function(id){
+    var el=document.getElementById('tab-'+id);
+    if(el) el.classList.toggle('hidden',id!==tab);
+  });
+  document.querySelectorAll('#module-tracker .sub-tab').forEach(function(b){
+    b.classList.toggle('active', (b.getAttribute('onclick')||'').indexOf("showTab('"+tab+"')")>=0);
+  });
   if(tab==='reports')renderReports();
+  if(tab==='daily')renderDailyTab();
+  if(tab==='leads')renderTrackerLeads();
 };
 
 window.setChannelTab=function(ch){
@@ -3644,9 +3829,9 @@ function renderTable(){
   tbody.innerHTML=arr.map(function(c,idx){
     var rowBg=idx%2===0?'#ffffff':'#fafaf9';
     // Serial badge
-    var serialBadge='<span style="display:inline-block;background:#1a1a2e;color:#f5c518;font-size:12px;font-weight:800;padding:4px 11px;border-radius:6px;letter-spacing:.04em;white-space:nowrap;">'+(c.bookno||'—')+'</span>';
+    var serialBadge='<span class="clickable-ref" data-k="'+c._key+'" onclick="openClientPanel(this.dataset.k)" style="display:inline-block;background:#1a1a2e;color:#f5c518;font-size:12px;font-weight:800;padding:4px 11px;border-radius:6px;letter-spacing:.04em;white-space:nowrap;">'+(c.bookno||'—')+'</span>';
     // Customer name (+ email only for team)
-    var nameCell='<div style="font-size:14px;font-weight:700;color:#0a2744;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;" title="'+(c.name||'')+'">'+(c.name||'—')+'</div>';
+    var nameCell='<div class="clickable-name" data-k="'+c._key+'" onclick="openClientPanel(this.dataset.k)" style="font-size:14px;font-weight:700;color:#0a2744;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;" title="'+(c.name||'')+'">'+(c.name||'—')+'</div>';
     if(userRole!=='partner' && c.email){
       nameCell+='<div style="font-size:11px;color:#9ca3af;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">'+c.email+'</div>';
     }
@@ -3676,12 +3861,11 @@ function renderTable(){
     var k=c._key;
     var cM=(c.mobile||'').replace(/[^0-9]/g,'');
     var cN=(c.name||'').replace(/['"<>]/g,'');
-    var showWA = (userRole!=='partner') && (c.channel !== 'Prakash' && c.channel !== 'Mohan');
     var actionsCell=[
-      '<div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">',
-      showWA ? '<button data-n="'+cN+'" data-m="'+cM+'" data-k="'+k+'" onclick="openTrackerWA(this.dataset.n,this.dataset.m,this.dataset.k)" style="padding:6px 9px;background:#25D366;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">WA</button>' : '',
+      '<div class="actions-menu" style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">',
       userRole==='partner' ? '<button data-k="'+k+'" onclick="openPartnerRemark(this.dataset.k)" style="padding:6px 10px;background:#1a8fc4;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Remark</button>' : '',
       '<button data-k="'+k+'" onclick="viewClient(this.dataset.k)" style="padding:6px 14px;background:#0a2744;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">View</button>',
+      userRole!=='partner' ? '<button data-k="'+k+'" onclick="openUploadDocModal(this.dataset.k)" style="padding:6px 10px;background:#1a8fc4;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Upload</button>' : '',
       userRole!=='partner' ? '<button data-k="'+k+'" onclick="deleteClient(this.dataset.k)" style="padding:6px 10px;background:#fff;color:#dc2626;border:1.5px solid #fca5a5;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">✕</button>' : '',
       '</div>'
     ].join('');
@@ -3707,16 +3891,45 @@ function renderTable(){
 window.renderTable=renderTable;
 window._vedaClientRenderTable=renderTable;
 
+function chartBarsHtml(pairs){
+  if(!pairs.length) return '<div style="color:var(--text3);font-size:13px;padding:24px 0;text-align:center;">No login data yet</div>';
+  var mx=Math.max.apply(null,pairs.map(function(p){return p[1];}))||1;
+  return pairs.map(function(p){
+    var h=Math.max(6,Math.round((p[1]/mx)*120));
+    return '<div class="chart-col"><div class="chart-val">'+p[1]+'</div><div class="chart-bar" style="height:'+h+'px"></div><div class="chart-lbl">'+p[0]+'</div></div>';
+  }).join('');
+}
+function monthLabel(dateStr){
+  if(!dateStr) return 'Unknown';
+  var d=new Date(dateStr+'T00:00:00');
+  if(isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+}
 function renderReports(){
   var arr=cArr();
   if(userRole==='partner'){var rc=document.getElementById('report-channel');if(rc)rc.innerHTML='';return;}
   document.getElementById('report-channel').innerHTML=['Reference','Direct'].concat(partnerNames()).map(function(ch){var cnt=arr.filter(function(c){return c.channel===ch;}).length;return '<div class="report-row"><span>'+ch+'</span><strong>'+cnt+'</strong></div>';}).join('');
   document.getElementById('report-emp').innerHTML=EMPLOYEES.map(function(e){var cnt=arr.filter(function(c){return c.employee===e;}).length;return '<div class="report-row"><span>'+e+'</span><strong>'+cnt+'</strong></div>';}).join('');
-  var pending=arr.filter(function(c){return c.status==='Logged In'||c.status==='Pending'||c.status==='In Progress';});
-  document.getElementById('report-pending').innerHTML=pending.length===0?'<div style="color:var(--text3);text-align:center;padding:16px 0">No pending cases!</div>':pending.map(function(c){return '<div style="padding:8px 0;border-bottom:.5px solid var(--border)"><div style="font-weight:500">'+(c.bookno?'<span class="serial-badge" style="font-size:10px;margin-right:6px">'+c.bookno+'</span>':'')+c.name+'</div><div style="font-size:11px;color:var(--text2);margin-top:3px">'+(c.date||'—')+' · '+statusBadge(c.status)+' · '+(c.employee||'—')+'</div></div>';}).join('');
-  var bc={};arr.forEach(function(c){(c.issues||'').split('|').filter(Boolean).forEach(function(i){var k=i.trim();bc[k]=(bc[k]||0)+1;});});
-  var sorted=Object.keys(bc).map(function(k){return[k,bc[k]];}).sort(function(a,b){return b[1]-a[1];});
-  document.getElementById('report-issues').innerHTML=sorted.length===0?'<span style="color:var(--text3)">No issues yet.</span>':sorted.map(function(p){return '<div class="report-row"><span class="issue-tag">'+p[0]+'</span><strong>'+p[1]+'</strong></div>';}).join('');
+  var monthMap={};
+  arr.forEach(function(c){
+    var d=c.date?new Date(c.date+'T00:00:00'):null;
+    var sortKey=(!c.date||!d||isNaN(d.getTime()))?'9999-99':(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+    var label=monthLabel(c.date);
+    if(!monthMap[sortKey]) monthMap[sortKey]={label:label,count:0};
+    monthMap[sortKey].count++;
+  });
+  var monthPairs=Object.keys(monthMap).sort().map(function(k){return [monthMap[k].label, monthMap[k].count];});
+  var chPairs=['Reference','Direct'].concat(partnerNames()).map(function(ch){return [ch, arr.filter(function(c){return c.channel===ch;}).length];});
+  var mc=document.getElementById('report-month-chart');
+  var cc=document.getElementById('report-channel-chart');
+  if(mc) mc.innerHTML=chartBarsHtml(monthPairs);
+  if(cc) cc.innerHTML=chartBarsHtml(chPairs);
+  var tb=document.getElementById('report-all-logins');
+  if(tb){
+    tb.innerHTML=arr.length?arr.map(function(c){
+      return '<tr><td>'+(c.bookno||'—')+'</td><td>'+(c.name||'—')+'</td><td>'+(c.score||'—')+'</td><td>'+(c.date||'—')+'</td><td>'+(c.channel||'—')+'</td><td>'+(c.employee||'—')+'</td><td>'+statusBadge(c.status)+'</td></tr>';
+    }).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:18px;">No login records</td></tr>';
+  }
 }
 
 window.addBankRow=function(data){
@@ -3743,6 +3956,7 @@ function itsStr(issues){return issues.map(function(i){return i.label;}).join(' |
 window.openAddModal=function(){
   editId=null;document.getElementById('modal-title').textContent='Add new client';document.getElementById('save-btn').textContent='Save to Firebase';
   ['bookno','name','mobile','email','remark'].forEach(function(f){document.getElementById('f-'+f).value='';});
+  ['score','recovery-email','recovery-name','recovery-pass'].forEach(function(f){var el=document.getElementById('f-'+f); if(el) el.value='';});
   document.getElementById('f-dob').value='';
   document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
   document.getElementById('f-channel').value=activeChannel||'Reference';
@@ -3759,7 +3973,11 @@ window.saveClient=function(){
   if(!bookno){showToast('Serial number is required.','error');return;}
   if(!name){showToast('Customer name is required.','error');return;}
   var bi=getBankIssues();setSS('syncing','Saving…');
-  var client={bookno:bookno,name:name,dob:document.getElementById('f-dob').value,mobile:document.getElementById('f-mobile').value.trim(),email:document.getElementById('f-email').value.trim(),bankIssues:bi,issues:itsStr(bi),date:document.getElementById('f-date').value,channel:document.getElementById('f-channel').value,employee:document.getElementById('f-emp').value,status:document.getElementById('f-status').value,numIssues:bi.length,remark:document.getElementById('f-remark').value.trim(),updatedBy:currentUser,ts:Date.now()};
+  var scoreVal=(document.getElementById('f-score')&&document.getElementById('f-score').value||'').trim();
+  var client={bookno:bookno,name:name,dob:document.getElementById('f-dob').value,mobile:document.getElementById('f-mobile').value.trim(),email:document.getElementById('f-email').value.trim(),score:scoreVal,recoveryEmail:(document.getElementById('f-recovery-email')||{}).value||'',recoveryName:(document.getElementById('f-recovery-name')||{}).value||'',recoveryPassword:(document.getElementById('f-recovery-pass')||{}).value||'',bankIssues:bi,issues:itsStr(bi),date:document.getElementById('f-date').value,channel:document.getElementById('f-channel').value,employee:document.getElementById('f-emp').value,status:document.getElementById('f-status').value,numIssues:bi.length,remark:document.getElementById('f-remark').value.trim(),updatedBy:currentUser,ts:Date.now()};
+  client.recoveryEmail=String(client.recoveryEmail).trim();
+  client.recoveryName=String(client.recoveryName).trim();
+  client.recoveryPassword=String(client.recoveryPassword).trim();
   var promise=editId?update(ref(db,'clients/'+editId),client):push(ref(db,'clients'),client);
   promise.then(function(){addLog((editId?'Updated: ':'Added: ')+bookno+' – '+name+' → '+client.status);showToast(editId?'Updated — synced!':'Saved — visible to all employees!');closeModal();}).catch(function(e){showToast('Error: '+e.message,'error');setSS('error','Error');});
 };
@@ -3779,6 +3997,10 @@ window.viewClient=function(key){
     '<div class="detail-row"><span class="detail-key">Date of Birth</span><span class="detail-val">'+formatDOB(c.dob)+'</span></div>'+
     '<div class="detail-row"><span class="detail-key">Mobile</span><span class="detail-val">'+(c.mobile||'—')+'</span></div>'+
     (userRole==='partner'?'':'<div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">'+(c.email||'—')+'</span></div>')+
+    '<div class="detail-row"><span class="detail-key">CIBIL score</span><span class="detail-val">'+(c.score||'—')+'</span></div>'+
+    (userRole==='partner'?'':'<div class="detail-row"><span class="detail-key">Recovery Email ID</span><span class="detail-val">'+(c.recoveryEmail||'—')+'</span></div>'+
+    '<div class="detail-row"><span class="detail-key">Person Name</span><span class="detail-val">'+(c.recoveryName||'—')+'</span></div>'+
+    '<div class="detail-row"><span class="detail-key">Recovery Password</span><span class="detail-val">'+(c.recoveryPassword||'—')+'</span></div>')+
     '<div class="detail-row"><span class="detail-key">Login date</span><span class="detail-val">'+(c.date||'—')+'</span></div>'+
     '<div class="detail-row"><span class="detail-key">Channel</span><span class="detail-val"><span class="badge-channel">'+(c.channel||'—')+'</span></span></div>'+
     '<div class="detail-row"><span class="detail-key">Assigned to</span><span class="detail-val">'+(c.employee||'—')+'</span></div>'+
@@ -3787,6 +4009,7 @@ window.viewClient=function(key){
     '<div class="detail-row"><span class="detail-key">Remark</span><span class="detail-val">'+(c.remark||'—')+'</span></div>'+
     '</div>'+
     '<div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Bank-wise issues ('+bi.length+')</div>'+iHTML+'</div>'+
+    '<div style="margin-top:14px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Documents</div>'+renderClientDocsHtml(c)+'</div>'+
     (userRole==='partner'?'':'<div style="margin-top:16px"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Update status</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
     ['Logged In','Pending','In Progress','Informed','Closed'].map(function(s){return '<button class="btn btn-sm" style="'+(c.status===s?'background:var(--navy);color:#fff;border-color:var(--green)':'')+'" onclick="quickStatus(\''+key+'\',\''+s+'\')">'+s+'</button>';}).join('')+'</div></div>');
   var foot='<button class="btn" onclick="closeViewModal()">Close</button>';
@@ -3794,7 +4017,7 @@ window.viewClient=function(key){
     foot+='<button class="btn btn-primary" onclick="closeViewModal();openPartnerRemark(\''+key+'\')">Remark</button>';
   } else {
     if(c.status==='Logged In') foot+='<button class="btn btn-lf" onclick="quickStatus(\''+key+'\',\'In Progress\')">✓ Login done — Mark In Progress</button>';
-    foot+='<button class="btn btn-wa" onclick="sendWhatsApp(\''+key+'\')"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</button>';
+    foot+='<button class="btn" onclick="closeViewModal();openUploadDocModal(\''+key+'\')">Upload Document</button>';
     foot+='<button class="btn btn-primary" id="view-edit-btn">Edit</button>';
   }
   document.getElementById('view-foot').innerHTML=foot;
@@ -3815,6 +4038,10 @@ function openEditModal(key){
   document.getElementById('f-dob').value=c.dob||'';
   document.getElementById('f-mobile').value=c.mobile||'';
   document.getElementById('f-email').value=c.email||'';
+  if(document.getElementById('f-score')) document.getElementById('f-score').value=c.score||'';
+  if(document.getElementById('f-recovery-email')) document.getElementById('f-recovery-email').value=c.recoveryEmail||'';
+  if(document.getElementById('f-recovery-name')) document.getElementById('f-recovery-name').value=c.recoveryName||'';
+  if(document.getElementById('f-recovery-pass')) document.getElementById('f-recovery-pass').value=c.recoveryPassword||'';
   document.getElementById('f-date').value=c.date||'';
   document.getElementById('f-channel').value=c.channel||'Reference';
   document.getElementById('f-emp').value=c.employee||'Karunakar';
@@ -3873,10 +4100,10 @@ window.closeWaModal=function(){document.getElementById('wa-modal').classList.add
 window.exportCSV=function(){
   var arr=visibleClientsArr();if(arr.length===0){showToast('No clients to export.','error');return;}
   var includeEmail=userRole!=='partner';
-  var h=['Serial No.','Name','DOB','Mobile'].concat(includeEmail?['Email']:[]).concat(['Bank Issues','Date of Login','Channel','Assigned To','Status','No. of Issues','Remark','Updated By']);
+  var h=['Serial No.','Name','DOB','Mobile'].concat(includeEmail?['Email','Score','Recovery Email','Recovery Person']:[]).concat(['Bank Issues','Date of Login','Channel','Assigned To','Status','No. of Issues','Remark','Updated By']);
   var rows=arr.map(function(c){
     var row=[c.bookno||'',c.name,formatDOB(c.dob),c.mobile||''];
-    if(includeEmail) row.push(c.email||'');
+    if(includeEmail) row.push(c.email||'',c.score||'',c.recoveryEmail||'',c.recoveryName||'');
     return row.concat([(c.issues||'').replace(/,/g,';'),c.date||'',c.channel||'',c.employee||'',c.status||'',c.numIssues||'',(c.remark||'').replace(/,/g,';'),c.updatedBy||'']);
   });
   var csv=[h].concat(rows).map(function(r){return r.map(function(v){return'"'+v+'"';}).join(',');}).join('\n');
@@ -3889,7 +4116,285 @@ document.getElementById('add-modal').addEventListener('click',function(e){if(e.t
 document.getElementById('view-modal').addEventListener('click',function(e){if(e.target===this)closeViewModal();});
 document.getElementById('wa-modal').addEventListener('click',function(e){if(e.target===this)closeWaModal();});
 document.getElementById('partner-remark-modal').addEventListener('click',function(e){if(e.target===this)closePartnerRemark();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();closeViewModal();closeWaModal();closePartnerRemark();}});
+document.getElementById('client-panel-modal').addEventListener('click',function(e){if(e.target===this)closeClientPanel();});
+document.getElementById('upload-doc-modal').addEventListener('click',function(e){if(e.target===this)closeUploadDocModal();});
+document.getElementById('tracker-lead-modal').addEventListener('click',function(e){if(e.target===this)closeTrackerLeadModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();closeViewModal();closeWaModal();closePartnerRemark();closeClientPanel();closeUploadDocModal();closeTrackerLeadModal();}});
+
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function clientDocsArr(c){
+  var d=c&&c.documents;
+  if(!d) return [];
+  if(Array.isArray(d)) return d.filter(Boolean);
+  return Object.keys(d).map(function(k){var x=d[k]||{}; x._id=k; return x;});
+}
+function renderClientDocsHtml(c){
+  var docs=clientDocsArr(c);
+  if(!docs.length) return '<span style="color:var(--text3);font-size:13px;">No documents uploaded yet.</span>';
+  return docs.map(function(doc){
+    var href=doc.url||'#';
+    return '<div class="doc-row"><div><div style="font-weight:600;">'+escHtml(doc.name||'File')+'</div><div style="font-size:11px;color:var(--text3);">'+(doc.note?escHtml(doc.note)+' · ':'')+(doc.uploadedBy||'')+' · '+(doc.uploadedAt||'')+'</div></div>'+(doc.url?'<a href="'+escHtml(doc.url)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>';
+  }).join('');
+}
+function personRecords(c){
+  var name=(c.name||'').trim().toLowerCase();
+  var mobile=(c.mobile||'').replace(/\D/g,'');
+  return cArr().filter(function(x){
+    var sameName=(x.name||'').trim().toLowerCase()===name;
+    var xm=(x.mobile||'').replace(/\D/g,'');
+    if(mobile && xm) return sameName && xm===mobile;
+    return sameName;
+  });
+}
+function issueStatsFor(records){
+  var totalLogins=records.length, cleared=0, due=0;
+  records.forEach(function(r){
+    var issues=r.bankIssues||[];
+    var n=issues.length || Number(r.numIssues||0) || 0;
+    if(r.status==='Informed'||r.status==='Closed') cleared+=n;
+    else due+=n;
+  });
+  return {totalLogins:totalLogins, issuesCleared:cleared, dueAccounts:due};
+}
+window.openClientPanel=function(key){
+  var c=clients[key]; if(!c) return;
+  clientPanelKey=key;
+  var recs=personRecords(c);
+  var st=issueStatsFor(recs);
+  document.getElementById('client-panel-title').textContent=(c.name||'Client')+' · panel';
+  var rows=recs.map(function(r){
+    return '<tr><td>'+escHtml(r.bookno||'—')+'</td><td>'+escHtml(r.date||'—')+'</td><td>'+escHtml(r.channel||'—')+'</td><td>'+statusBadge(r.status)+'</td><td>'+(r.numIssues||(r.bankIssues||[]).length||0)+'</td></tr>';
+  }).join('');
+  var dueList=[];
+  recs.forEach(function(r){
+    if(r.status==='Informed'||r.status==='Closed') return;
+    (r.bankIssues||[]).forEach(function(b){ dueList.push((r.bookno?r.bookno+' · ':'')+(b.bank||'')+(b.acc?' ('+b.acc+')':'')+' – '+(b.type||'')); });
+  });
+  document.getElementById('client-panel-body').innerHTML=
+    '<div style="margin-bottom:12px;"><div style="font-size:18px;font-weight:800;color:var(--navy);">'+escHtml(c.name||'')+'</div><div style="font-size:12px;color:var(--text2);">Reference '+(c.bookno||'—')+' · '+(c.mobile||'—')+(c.score?' · Score '+escHtml(c.score):'')+'</div></div>'+
+    '<div class="panel-dash-grid">'+
+      '<div class="panel-dash-card"><div class="k">Total Logins</div><div class="v">'+st.totalLogins+'</div></div>'+
+      '<div class="panel-dash-card"><div class="k">Issues Cleared</div><div class="v" style="color:var(--gt);">'+st.issuesCleared+'</div></div>'+
+      '<div class="panel-dash-card"><div class="k">Due Accounts</div><div class="v" style="color:var(--rt);">'+st.dueAccounts+'</div></div>'+
+    '</div>'+
+    '<div class="section-label">Login history</div>'+
+    '<div class="table-wrap"><table><thead><tr><th>Serial</th><th>Login date</th><th>Channel</th><th>Status</th><th>Issues</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="section-label">Due accounts</div>'+
+    (dueList.length?dueList.map(function(x){return '<div class="issue-tag" style="margin:3px;">'+escHtml(x)+'</div>';}).join(''):'<span style="color:var(--text3);font-size:13px;">No due accounts.</span>');
+  document.getElementById('client-panel-view-btn').onclick=function(){closeClientPanel();viewClient(key);};
+  document.getElementById('client-panel-modal').classList.remove('hidden');
+};
+window.closeClientPanel=function(){var m=document.getElementById('client-panel-modal'); if(m) m.classList.add('hidden'); clientPanelKey=null;};
+
+window.openUploadDocModal=function(key){
+  var c=clients[key]; if(!c) return;
+  uploadDocKey=key;
+  document.getElementById('upload-doc-client').textContent=(c.bookno?c.bookno+' · ':'')+(c.name||'Client');
+  document.getElementById('upload-doc-file').value='';
+  document.getElementById('upload-doc-note').value='';
+  document.getElementById('upload-doc-status').textContent='';
+  document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml(c);
+  document.getElementById('upload-doc-modal').classList.remove('hidden');
+};
+window.closeUploadDocModal=function(){var m=document.getElementById('upload-doc-modal'); if(m) m.classList.add('hidden'); uploadDocKey=null;};
+window.saveClientDocument=function(){
+  if(!uploadDocKey||!clients[uploadDocKey]){showToast('Client not found.','error');return;}
+  var fileEl=document.getElementById('upload-doc-file');
+  var file=fileEl&&fileEl.files&&fileEl.files[0];
+  if(!file){showToast('Choose a file to upload.','error');return;}
+  if(file.size>1500000){showToast('File is too large. Keep it under 1.5 MB.','error');return;}
+  var status=document.getElementById('upload-doc-status');
+  status.textContent='Saving file with client…';
+  var reader=new FileReader();
+  reader.onload=function(){
+    var docs=clientDocsArr(clients[uploadDocKey]).map(function(d){return {name:d.name,type:d.type,size:d.size,url:d.url,note:d.note,uploadedBy:d.uploadedBy,uploadedAt:d.uploadedAt,ts:d.ts};});
+    docs.push({
+      name:file.name,
+      type:file.type||'',
+      size:file.size,
+      url:reader.result,
+      note:(document.getElementById('upload-doc-note').value||'').trim(),
+      uploadedBy:currentUser,
+      uploadedAt:new Date().toLocaleString('en-IN'),
+      ts:Date.now()
+    });
+    update(ref(db,'clients/'+uploadDocKey),{documents:docs,updatedBy:currentUser,ts:Date.now()}).then(function(){
+      addLog('Document uploaded for '+(clients[uploadDocKey].bookno||'')+' '+clients[uploadDocKey].name+' by '+currentUser);
+      showToast('Document saved with client.');
+      status.textContent='Saved.';
+      document.getElementById('upload-doc-list').innerHTML=renderClientDocsHtml({documents:docs});
+      fileEl.value='';
+    }).catch(function(e){showToast('Upload failed: '+e.message,'error');status.textContent='';});
+  };
+  reader.onerror=function(){showToast('Could not read file.','error');};
+  reader.readAsDataURL(file);
+};
+
+function todayISO(){return new Date().toISOString().split('T')[0];}
+function dailyTaskArr(){
+  return Object.keys(dailyTasks||{}).map(function(k){var t=Object.assign({},dailyTasks[k]); t._key=k; return t;});
+}
+window.filterDraClients=function(){
+  var q=((document.getElementById('dra-client-search')||{}).value||'').toLowerCase();
+  var sel=document.getElementById('dra-client');
+  if(!sel) return;
+  var arr=cArr().filter(function(c){
+    if(!q) return true;
+    return (c.bookno||'').toLowerCase().indexOf(q)>=0 || (c.name||'').toLowerCase().indexOf(q)>=0 || (c.mobile||'').indexOf(q)>=0;
+  });
+  sel.innerHTML=arr.length?arr.map(function(c){return '<option value="'+c._key+'">'+(c.bookno?c.bookno+' · ':'')+(c.name||'')+'</option>';}).join(''):'<option value="">No matching client</option>';
+};
+window.assignDailyTask=function(){
+  var key=(document.getElementById('dra-client')||{}).value;
+  var emp=(document.getElementById('dra-emp')||{}).value;
+  var task=((document.getElementById('dra-task')||{}).value||'').trim();
+  var day=((document.getElementById('daily-date')||{}).value)||todayISO();
+  if(!key||!clients[key]){showToast('Search and select a client.','error');return;}
+  if(!emp){showToast('Choose an employee.','error');return;}
+  if(!task){showToast('Enter the task.','error');return;}
+  var c=clients[key];
+  push(ref(db,'dailyTasks'),{
+    clientKey:key, bookno:c.bookno||'', clientName:c.name||'', task:task, employee:emp,
+    date:day, status:'todo', assignedBy:currentUser, ts:Date.now()
+  }).then(function(){
+    addLog('Daily task for '+emp+': '+task+' ('+(c.name||'')+')');
+    showToast('Task added to '+emp+' Finish Today list.');
+    document.getElementById('dra-task').value='';
+  }).catch(function(e){showToast('Could not assign task: '+e.message,'error');});
+};
+window.markDailyTask=function(key,status){
+  update(ref(db,'dailyTasks/'+key),{status:status,updatedBy:currentUser,ts:Date.now()}).then(function(){
+    showToast(status==='done'?'Marked finished.':'Moved back to To-Do.');
+  });
+};
+function todoHtml(list, emptyText){
+  if(!list.length) return '<div style="color:var(--text3);font-size:13px;">'+emptyText+'</div>';
+  return list.map(function(t){
+    var done=t.status==='done';
+    return '<div class="todo-item'+(done?' done':'')+'"><div style="font-weight:700;color:var(--navy);">'+escHtml(t.task||'')+'</div>'+
+      '<div style="font-size:12px;color:var(--text2);margin-top:3px;">'+(t.bookno?escHtml(t.bookno)+' · ':'')+escHtml(t.clientName||'')+' · '+escHtml(t.employee||'')+'</div>'+
+      '<div style="margin-top:8px;display:flex;gap:6px;">'+
+      (done?'<button class="btn btn-sm" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'todo\')">Move to To-Do</button>':'<button class="btn btn-sm btn-primary" data-k="'+t._key+'" onclick="markDailyTask(this.dataset.k,\'done\')">Finish Today</button>')+
+      '</div></div>';
+  }).join('');
+}
+window.renderDailyTab=function(){
+  var dateEl=document.getElementById('daily-date');
+  if(dateEl && !dateEl.value) dateEl.value=todayISO();
+  var day=(dateEl&&dateEl.value)||todayISO();
+  var q=((document.getElementById('daily-search')||{}).value||'').toLowerCase();
+  filterDraClients();
+  var logins=cArr().filter(function(c){
+    if(c.date!==day) return false;
+    if(!q) return true;
+    return (c.bookno||'').toLowerCase().indexOf(q)>=0||(c.name||'').toLowerCase().indexOf(q)>=0||(c.mobile||'').indexOf(q)>=0||(c.employee||'').toLowerCase().indexOf(q)>=0;
+  });
+  var loginBox=document.getElementById('daily-logins');
+  if(loginBox){
+    loginBox.innerHTML=logins.length?logins.map(function(c){
+      return '<div class="report-row"><span>'+(c.bookno?escHtml(c.bookno)+' · ':'')+escHtml(c.name||'')+'</span><strong>'+escHtml(c.employee||'')+'</strong></div>';
+    }).join(''):'<div style="color:var(--text3);">No logins on this date.</div>';
+  }
+  var tasks=dailyTaskArr().filter(function(t){
+    if(t.date!==day) return false;
+    if(!q) return true;
+    return (t.clientName||'').toLowerCase().indexOf(q)>=0||(t.bookno||'').toLowerCase().indexOf(q)>=0||(t.task||'').toLowerCase().indexOf(q)>=0||(t.employee||'').toLowerCase().indexOf(q)>=0;
+  });
+  var mine=tasks.filter(function(t){return t.employee===currentUser;});
+  var myBox=document.getElementById('daily-my-todos');
+  if(myBox) myBox.innerHTML=todoHtml(mine,'No tasks assigned to you for this day.');
+  var teamBox=document.getElementById('daily-team-todos');
+  if(teamBox){
+    teamBox.innerHTML=EMPLOYEES.map(function(emp){
+      var list=tasks.filter(function(t){return t.employee===emp;});
+      return '<div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">'+escHtml(emp)+' · To-Do / Finish Today</div>'+todoHtml(list,'No tasks')+'</div>';
+    }).join('');
+  }
+};
+
+function trackerLeadRows(){
+  var rows=[];
+  ((typeof crmManagers!=='undefined'&&crmManagers)||[]).forEach(function(m,i){rows.push({kind:'manager',idx:i,name:m.name,mobile:m.mobile,org:m.bank,branch:m.branch||'',designation:m.designation||'',email:m.email||'',lastVisit:m.lastVisit||'',nextFollow:m.nextFollow||'',status:m.status||'new',employee:m.employee||'',notes:m.notes||''});});
+  ((typeof crmPartners!=='undefined'&&crmPartners)||[]).forEach(function(p,i){rows.push({kind:'partner',idx:i,name:p.name,mobile:p.mobile,org:p.company||p.loc||'',branch:p.loc||p.branch||'',designation:p.designation||'Channel Partner',email:p.email||'',lastVisit:p.lastVisit||'',nextFollow:p.nextFollow||'',status:p.status||'new',employee:p.employee||'',notes:p.notes||''});});
+  return rows;
+}
+window.renderTrackerLeads=function(){
+  var box=document.getElementById('tracker-leads-list');
+  if(!box) return;
+  var q=((document.getElementById('leads-search')||{}).value||'').toLowerCase();
+  var typ=((document.getElementById('leads-type')||{}).value||'');
+  var rows=trackerLeadRows().filter(function(r){
+    if(typ && r.kind!==typ) return false;
+    if(!q) return true;
+    return [r.name,r.mobile,r.org,r.branch,r.designation,r.email,r.notes].join(' ').toLowerCase().indexOf(q)>=0;
+  });
+  if(!rows.length){box.innerHTML='<div class="panel" style="padding:28px;text-align:center;color:var(--text3);">No bank manager or channel partner leads yet. Add daily visit records here.</div>';return;}
+  box.innerHTML=rows.map(function(r){
+    return '<div class="lead-crm-card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">'+
+      '<div><div style="font-size:11px;font-weight:700;color:var(--brand);text-transform:uppercase;">'+(r.kind==='manager'?'Bank manager':'Channel partner')+'</div>'+
+      '<div style="font-size:16px;font-weight:800;color:var(--navy);">'+escHtml(r.name||'')+'</div>'+
+      '<div style="font-size:12px;color:var(--text2);">'+escHtml(r.org||'—')+(r.branch?' · '+escHtml(r.branch):'')+' · '+escHtml(r.mobile||'')+'</div>'+
+      '<div style="font-size:12px;color:var(--text2);margin-top:4px;">'+escHtml(r.designation||'—')+(r.email?' · '+escHtml(r.email):'')+'</div>'+
+      '<div style="font-size:12px;margin-top:6px;">Last visit: '+(r.lastVisit||'—')+' · Next follow-up: '+(r.nextFollow||'—')+' · Status: '+escHtml((r.status||'new').toUpperCase())+'</div>'+
+      (r.notes?'<div style="font-size:12px;color:var(--text2);margin-top:6px;">'+escHtml(r.notes)+'</div>':'')+
+      '</div><div style="display:flex;gap:6px;align-items:flex-start;">'+
+      '<button class="btn btn-sm" onclick="openTrackerLeadModal(\''+r.kind+'\','+r.idx+')">Edit</button>'+
+      '<button class="btn btn-sm btn-danger" onclick="deleteTrackerLead(\''+r.kind+'\','+r.idx+')">Delete</button>'+
+      '</div></div></div>';
+  }).join('');
+};
+window.openTrackerLeadModal=function(kind,idx){
+  document.getElementById('tl-kind').value=kind;
+  document.getElementById('tl-idx').value=idx;
+  document.getElementById('tracker-lead-title').textContent=(idx<0?'Add ':'Edit ')+(kind==='manager'?'bank manager':'channel partner');
+  document.getElementById('tl-org-label').textContent=kind==='manager'?'Bank *':'Company / firm *';
+  var rec=null;
+  if(idx>=0) rec=kind==='manager'?crmManagers[idx]:crmPartners[idx];
+  document.getElementById('tl-name').value=rec?rec.name||'':'';
+  document.getElementById('tl-mobile').value=rec?rec.mobile||'':'';
+  document.getElementById('tl-org').value=rec?(kind==='manager'?(rec.bank||''):(rec.company||rec.loc||'')):'';
+  document.getElementById('tl-branch').value=rec?(rec.branch||rec.loc||''):'';
+  document.getElementById('tl-desig').value=rec?(rec.designation||(kind==='partner'?'Channel Partner':'')):(kind==='partner'?'Channel Partner':'');
+  document.getElementById('tl-email').value=rec?rec.email||'':'';
+  document.getElementById('tl-visit').value=rec?rec.lastVisit||todayISO():todayISO();
+  document.getElementById('tl-follow').value=rec?rec.nextFollow||'':'';
+  document.getElementById('tl-status').value=rec?rec.status||'new':'new';
+  document.getElementById('tl-emp').value=rec?rec.employee||currentUser:currentUser||'Karunakar';
+  document.getElementById('tl-notes').value=rec?rec.notes||'':'';
+  document.getElementById('tracker-lead-modal').classList.remove('hidden');
+};
+window.closeTrackerLeadModal=function(){var m=document.getElementById('tracker-lead-modal'); if(m) m.classList.add('hidden');};
+window.saveTrackerLead=function(){
+  var kind=document.getElementById('tl-kind').value;
+  var idx=parseInt(document.getElementById('tl-idx').value,10);
+  var name=document.getElementById('tl-name').value.trim();
+  var mobile=document.getElementById('tl-mobile').value.trim();
+  var org=document.getElementById('tl-org').value.trim();
+  if(!name||!mobile||!org){showToast('Name, mobile and bank/company are required.','error');return;}
+  var common={name:name,mobile:mobile,branch:document.getElementById('tl-branch').value.trim(),designation:document.getElementById('tl-desig').value.trim(),email:document.getElementById('tl-email').value.trim(),lastVisit:document.getElementById('tl-visit').value,nextFollow:document.getElementById('tl-follow').value,status:document.getElementById('tl-status').value,employee:document.getElementById('tl-emp').value,notes:document.getElementById('tl-notes').value.trim()};
+  if(kind==='manager'){
+    var m=Object.assign({},common,{bank:org});
+    if(idx>=0) crmManagers[idx]=Object.assign({},crmManagers[idx],m); else crmManagers.push(m);
+    crmSave('managers', crmManagers);
+    if(typeof crmRenderManagers==='function') crmRenderManagers();
+  } else {
+    var p=Object.assign({},common,{company:org,loc:common.branch});
+    if(idx>=0) crmPartners[idx]=Object.assign({},crmPartners[idx],p); else crmPartners.push(p);
+    crmSave('partners', crmPartners);
+    if(typeof crmRenderPartners==='function') crmRenderPartners();
+  }
+  if(typeof crmRenderDash==='function') crmRenderDash();
+  closeTrackerLeadModal();
+  renderTrackerLeads();
+  showToast('Lead saved.');
+};
+window.deleteTrackerLead=function(kind,idx){
+  if(!confirm('Delete this lead?')) return;
+  if(kind==='manager'){crmManagers.splice(idx,1);crmSave('managers',crmManagers);if(typeof crmRenderManagers==='function')crmRenderManagers();}
+  else {crmPartners.splice(idx,1);crmSave('partners',crmPartners);if(typeof crmRenderPartners==='function')crmRenderPartners();}
+  if(typeof crmRenderDash==='function') crmRenderDash();
+  renderTrackerLeads();
+};
 
 var saved=sessionStorage.getItem('veda_user');
 if(saved){
@@ -4440,6 +4945,7 @@ function crmLoadAll() {
       crmPartners = data;
       crmRenderPartners();
       crmRenderDash();
+      if(typeof renderTrackerLeads==='function') renderTrackerLeads();
     }
   });
   window.crmFirebase.loadList('crm_managers', function(data) {
@@ -4447,6 +4953,7 @@ function crmLoadAll() {
       crmManagers = data;
       crmRenderManagers();
       crmRenderDash();
+      if(typeof renderTrackerLeads==='function') renderTrackerLeads();
     }
   });
 }
@@ -4502,7 +5009,6 @@ function crmRenderLeads(data){
       <td style="font-size:11px">${c.src}</td>
       <td>${crmBBadge(c.status)}</td>
       <td><div style="display:flex;gap:4px">
-        <button class="btn btn-g btn-sm" onclick="crmOpenWAModal('${c.name}','${c.mobile}')">📱 crmWA</button>
         <button class="btn btn-b btn-sm" onclick="crmOpenLeadModal(${i})">✏️</button>
         <button class="btn btn-r btn-sm" onclick="crmAskDel('client',${i},'${c.name}')">🗑</button>
       </div></td>
@@ -4623,14 +5129,15 @@ function crmSavePartner(){
 // ============================================================
 function crmRenderManagers(){
   const tb=document.getElementById('mg-tbody');
-  if(!crmManagers.length){tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text3)">No crmManagers yet.</td></tr>`;return;}
+  if(!crmManagers.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text3)">No crmManagers yet.</td></tr>`;return;}
   tb.innerHTML=crmManagers.map((m,i)=>`<tr>
     <td style="color:var(--text3);font-family:'DM Mono',monospace">${String(i+1).padStart(3,'0')}</td>
-    <td><div class="td-name">${m.name}</div></td>
+    <td><div class="td-name">${m.name}</div><div class="td-sub">${m.email||'—'}</div></td>
     <td style="font-family:'DM Mono',monospace;font-size:11px">${m.mobile}</td>
-    <td><span style="background:rgba(77,158,255,0.1);color:var(--blue);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">${m.bank}</span></td>
+    <td><span style="background:rgba(77,158,255,0.1);color:var(--blue);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">${m.bank||'—'}</span><div class="td-sub">${m.branch||''}</div></td>
+    <td style="font-size:11px">${m.designation||'—'}</td>
+    <td style="font-size:11px">${m.lastVisit||'—'}</td>
     <td><div style="display:flex;gap:4px">
-      <button class="btn btn-g btn-sm" onclick="crmOpenWAModal('${m.name}','${m.mobile}')">📱 crmWA</button>
       <button class="btn btn-b btn-sm" onclick="crmOpenManagerModal(${i})">✏️</button>
       <button class="btn btn-r btn-sm" onclick="crmAskDel('manager',${i},'${m.name}')">🗑</button>
     </div></td>
@@ -4642,7 +5149,8 @@ function crmOpenManagerModal(idx){
   if(idx<0){
     document.getElementById('mg-modal-title').textContent='Add Manager';
     document.getElementById('mg-save-btn').textContent='✅ Save Manager';
-    ['mg-name','mg-mobile','mg-bank','mg-notes'].forEach(id=>document.getElementById(id).value='');
+    ['mg-name','mg-mobile','mg-bank','mg-notes','mg-branch','mg-desig','mg-email','mg-visit','mg-follow'].forEach(id=>{var el=document.getElementById(id); if(el) el.value='';});
+    if(document.getElementById('mg-status')) document.getElementById('mg-status').value='new';
   } else {
     const m=crmManagers[idx];
     document.getElementById('mg-modal-title').textContent='Edit Manager';
@@ -4651,6 +5159,12 @@ function crmOpenManagerModal(idx){
     document.getElementById('mg-mobile').value=m.mobile;
     document.getElementById('mg-bank').value=m.bank;
     document.getElementById('mg-notes').value=m.notes||'';
+    if(document.getElementById('mg-branch')) document.getElementById('mg-branch').value=m.branch||'';
+    if(document.getElementById('mg-desig')) document.getElementById('mg-desig').value=m.designation||'';
+    if(document.getElementById('mg-email')) document.getElementById('mg-email').value=m.email||'';
+    if(document.getElementById('mg-visit')) document.getElementById('mg-visit').value=m.lastVisit||'';
+    if(document.getElementById('mg-follow')) document.getElementById('mg-follow').value=m.nextFollow||'';
+    if(document.getElementById('mg-status')) document.getElementById('mg-status').value=m.status||'new';
   }
   crmOpenModal('mg-modal');
 }
@@ -4661,7 +5175,8 @@ function crmSaveManager(){
   const bank=document.getElementById('mg-bank').value.trim();
   if(!name||!mobile||!bank){crmShowToast('⚠️ Name, mobile and bank required!');return;}
   if(mobile.replace(/\D/g,'').length!==10){crmShowToast('⚠️ Valid 10-digit mobile required!');return;}
-  const m={name,mobile,bank,notes:document.getElementById('mg-notes').value.trim()};
+  const m={name,mobile,bank,branch:(document.getElementById('mg-branch')||{}).value||'',designation:(document.getElementById('mg-desig')||{}).value||'',email:(document.getElementById('mg-email')||{}).value||'',lastVisit:(document.getElementById('mg-visit')||{}).value||'',nextFollow:(document.getElementById('mg-follow')||{}).value||'',status:(document.getElementById('mg-status')||{}).value||'new',notes:document.getElementById('mg-notes').value.trim()};
+  m.branch=String(m.branch).trim();m.designation=String(m.designation).trim();m.email=String(m.email).trim();
   const idx=parseInt(document.getElementById('mg-edit-idx').value);
   if(idx>=0)crmManagers[idx]=m;else crmManagers.push(m);
   crmSave('managers', crmManagers);
